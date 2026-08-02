@@ -1,4 +1,4 @@
-#Katselin
+# Katselin
 
 Tämä repo yhdistää selain projektin yhdeksi kokonaisuudeksi.
 Aloitin rakentamisen forkkaamalla Servon, mutta upstreamaus muuttuu koko ajan vaikeammaksi. On aika erottaa eri osat projekteista ja Katselin-koodi eri repoihin.
