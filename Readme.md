@@ -8,3 +8,7 @@ Aloitin rakentamisen forkkaamalla Servon, mutta upstreamaus muuttuu koko ajan va
 - Seurannanestot: https://github.com/Mikko-Huuskonen-Pro/adblock-Katselin
 - Evästeiden estot: https://github.com/Mikko-Huuskonen-Pro/Katselin-Consent-O-Matic
 - Nettisivut/Aloitussivu: https://github.com/Mikko-Huuskonen-Pro/Katselin.fi
+
+## Android
+
+Selaan joka päivä kännykkää, joten teen ensin itselleni täydellisen selaimen, sitten muille. Tähän repoon siirretään androidin rakentaminen. 
