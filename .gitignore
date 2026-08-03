@@ -1,0 +1,28 @@
+# Build / IDE
+**/build/
+**/.gradle/
+**/.idea/
+**/.kotlin/
+**/local.properties
+**/*.iml
+**/.cxx/
+**/obj/
+
+# Native / meilisearch artifacts (fetched, not committed)
+android/apk/servoapp/src/main/assets/kotisatama/bin/meilisearch
+android/apk/servoapp/src/main/jniLibs/**/libmeilisearch.so
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Env overrides (machine-local)
+.env
+.env.local
+
+# Local build / debug artifacts
+**/*.log
+android/ui-dump.xml
+android/m23-build.log
