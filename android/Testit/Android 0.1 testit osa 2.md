@@ -91,3 +91,8 @@ Selain ei saa estää Androidin normaalia äänenvoimakkuuden säätöä eikä j
 - Noudata Androidin virallisia käytäntöjä (DownloadManager, KeyEvent-käsittely).
 - Lisää tarvittaessa kommentit, jotka selittävät miksi muutos tehtiin.
 - Kerro lopuksi, mitkä tiedostot muuttuivat, mikä oli juurisyy ja miten korjaus testattiin.
+
+
+## Katselin.fi etusivun tilalle uusi sivu: Kotisatama.
+
+- Kun selaim avautuu, ensimmäisenä näkyviin tulee kotisatama sivu. Siinä neuvotaan miten paikallinen hakukone toimii (Nuoli ylös osoitepalkkiin) Miten seurannanesto pelaa, miten evästeiden automatiikka pelaa. Lokikirjan käyttöön lopuksi ohjeet, katselin ei voi kehittyä ilman aktiivista yhteisöä
