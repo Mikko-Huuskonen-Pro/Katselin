@@ -95,4 +95,4 @@ Selain ei saa estää Androidin normaalia äänenvoimakkuuden säätöä eikä j
 
 ## Katselin.fi etusivun tilalle uusi sivu: Kotisatama.
 
-- Kun selaim avautuu, ensimmäisenä näkyviin tulee kotisatama sivu. Siinä neuvotaan miten paikallinen hakukone toimii (Nuoli ylös osoitepalkkiin) Miten seurannanesto pelaa, miten evästeiden automatiikka pelaa. Lokikirjan käyttöön lopuksi ohjeet, katselin ei voi kehittyä ilman aktiivista yhteisöä
+- Kun selaim avautuu, ensimmäisenä näkyviin tulee kotisatama sivu. Siinä neuvotaan miten paikallinen hakukone toimii (Nuoli ylös osoitepalkkiin) Miten seurannanesto pelaa, miten evästeiden automatiikka pelaa. Lokikirjan käyttöön lopuksi ohjeet, katselin ei voi kehittyä ilman aktiivista yhteisöä. Valkoinen teema sivulla, rauhoittava
