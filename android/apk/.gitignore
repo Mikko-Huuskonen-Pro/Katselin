@@ -1,0 +1,13 @@
+.gradle/
+/assets/
+/bin/
+/gen/
+/libs/
+/local.properties
+/obj/
+/proguard-project.txt
+build
+.kotlin/
+.idea/
+*.iml
+.cxx/

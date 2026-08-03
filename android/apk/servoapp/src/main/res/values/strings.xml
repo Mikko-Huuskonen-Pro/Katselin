@@ -1,0 +1,33 @@
+<resources>
+  <string name="app_name">Katselin</string>
+  <string name="back">Takaisin</string>
+  <string name="media_channel_name">ServoMedia</string>
+  <string name="media_channel_description">Multimediatoiminnan ilmoituskanava</string>
+  <string name="history_back">Takaisin</string>
+  <string name="history_forward">Eteenpäin</string>
+  <string name="options">Asetukset</string>
+  <string name="url_or_search">Hae satamasta tai syötä osoite</string>
+  <string name="report">Lokikirja</string>
+  <string name="more_options">Lisää</string>
+  <string name="blocked_trackers">Estot</string>
+  <string name="blocked_stats_title">Seurannanesto</string>
+  <string name="blocked_stats_page">Tällä sivulla: %1$d</string>
+  <string name="blocked_stats_total">Yhteensä: %1$d</string>
+  <string name="blocked_stats_active">Suojaus: päällä</string>
+  <string name="blocked_stats_inactive">Suojaus: pois</string>
+  <string name="open_in_app">Avaa sovelluksessa</string>
+  <string name="open_in_app_none">Tälle sivulle ei löytynyt sovellusta.</string>
+  <string name="refresh">Päivitä</string>
+  <string name="cancel">Peruuta</string>
+
+  <!-- Asetukset -->
+  <string name="settings_title">Asetukset</string>
+  <string name="settings_experimental_title">Kokeelliset ominaisuudet</string>
+  <string name="settings_experimental_summary">Ota käyttöön kokeelliset web-alustan ominaisuudet</string>
+
+  <!-- Historia -->
+  <string name="history_title">Historia</string>
+  <string name="history_placeholder_title">Historia</string>
+  <string name="history_placeholder_message">Selaushistoriasi on tyhjä</string>
+  <string name="clear_history">Tyhjennä historia</string>
+</resources>

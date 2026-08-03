@@ -1,0 +1,32 @@
+<resources>
+  <string name="app_name">Katselin</string>
+  <string name="media_channel_name">ServoMedia</string>
+  <string name="media_channel_description">Notifieringskanal för multimediaaktivitet</string>
+  <string name="history_back">Bakåt</string>
+  <string name="history_forward">Framåt</string>
+  <string name="options">Inställningar</string>
+  <string name="url_or_search">Sök i hamnen eller ange en adress</string>
+  <string name="report">Loggbok</string>
+  <string name="more_options">Mer</string>
+  <string name="blocked_trackers">Blockeringar</string>
+  <string name="blocked_stats_title">Spårningsskydd</string>
+  <string name="blocked_stats_page">På den här sidan: %1$d</string>
+  <string name="blocked_stats_total">Totalt: %1$d</string>
+  <string name="blocked_stats_active">Skydd: på</string>
+  <string name="blocked_stats_inactive">Skydd: av</string>
+  <string name="open_in_app">Öppna i app</string>
+  <string name="open_in_app_none">Ingen app hittades för den här sidan.</string>
+  <string name="refresh">Uppdatera</string>
+  <string name="cancel">Avbryt</string>
+
+  <!-- Inställningar -->
+  <string name="settings_title">Inställningar</string>
+  <string name="settings_experimental_title">Experimentella funktioner</string>
+  <string name="settings_experimental_summary">Aktivera experimentella funktioner för webbplattformen</string>
+
+  <!-- Historik -->
+  <string name="history_title">Historik</string>
+  <string name="history_placeholder_title">Historik</string>
+  <string name="history_placeholder_message">Din webbhistorik är tom</string>
+  <string name="clear_history">Rensa historik</string>
+</resources>

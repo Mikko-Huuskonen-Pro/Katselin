@@ -1,0 +1,196 @@
+import java.util.regex.Pattern
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose)
+}
+
+android {
+    compileSdk = 37
+    buildToolsVersion = "36.0.0"
+
+    namespace = "org.servo.servoshell"
+
+    defaultConfig {
+        applicationId = "org.servo.servoshell"
+        minSdk = getServoMinSdk()
+        targetSdk = 34
+        versionCode = generatedVersionCode
+        versionName = "0.4.0"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    val signingKeyInfo = getSigningKeyInfo()
+
+    if (signingKeyInfo != null) {
+        signingConfigs {
+            register("release") {
+                storeFile = signingKeyInfo["storeFile"] as File
+                storePassword = signingKeyInfo["storePassword"] as String
+                keyAlias = signingKeyInfo["keyAlias"] as String
+                keyPassword = signingKeyInfo["keyPassword"] as String
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+        }
+
+        release {
+            signingConfig =
+                signingConfigs.getByName(if (signingKeyInfo != null) "release" else "debug")
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+
+        // Custom build types
+
+        val debug = getByName("debug")
+        val release = getByName("release")
+
+
+        register("armv7Debug") {
+            initWith(debug)
+            ndk {
+                abiFilters.add(getNDKAbi("armv7"))
+            }
+        }
+        register("armv7Release") {
+            initWith(release)
+            ndk {
+                abiFilters.add(getNDKAbi("armv7"))
+            }
+        }
+        register("arm64Debug") {
+            initWith(debug)
+            ndk {
+                abiFilters.add(getNDKAbi("arm64"))
+            }
+        }
+        register("arm64Release") {
+            initWith(release)
+            ndk {
+                abiFilters.add(getNDKAbi("arm64"))
+            }
+        }
+        register("x86Debug") {
+            initWith(debug)
+            ndk {
+                abiFilters.add(getNDKAbi("x86"))
+            }
+        }
+        register("x86Release") {
+            initWith(release)
+            ndk {
+                abiFilters.add(getNDKAbi("x86"))
+            }
+        }
+        register("x64Debug") {
+            initWith(debug)
+            ndk {
+                abiFilters.add(getNDKAbi("x64"))
+            }
+        }
+        register("x64Release") {
+            initWith(release)
+            ndk {
+                abiFilters.add(getNDKAbi("x64"))
+            }
+        }
+    }
+    // KOTISATAMA-PATCH: extract native libs to disk so jniLibs executables (libhello/libmeilisearch) can be exec'd — 将native libs解压到磁盘以便exec
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+
+// Ignore default "debug" and "release" build types
+androidComponents {
+    beforeVariants {
+        if (it.buildType == "release" || it.buildType == "debug") {
+            it.enable = false
+        }
+    }
+}
+
+project.afterEvaluate {
+    android.applicationVariants.forEach { variant ->
+        val pattern = Pattern.compile("^([\\w\\d]+)(Debug|Release)")
+        val matcher = pattern.matcher(variant.name)
+        if (!matcher.find()) {
+            throw GradleException("Invalid variant name for output: " + variant.name)
+        }
+        val arch = matcher.group(1)
+        val debug = variant.name.contains("Debug")
+        val finalFolder = getTargetDir(debug, arch)
+        val finalFile = File(finalFolder, "servoapp.apk")
+        variant.outputs.forEach { output ->
+            val copyAndRenameAPKTask =
+                project.task<Copy>("copyAndRename${variant.name.capitalize()}APK") {
+                    from(output.outputFile.parent)
+                    into(finalFolder)
+                    include(output.outputFile.name)
+                    rename(output.outputFile.name, finalFile.name)
+                }
+            variant.assembleProvider.get().finalizedBy(copyAndRenameAPKTask)
+        }
+    }
+}
+
+// Assetit tulevat moottorireposta (Kotisatama-fork / engine-submoduuli).
+val engineRoot = engineRoot()
+
+tasks.register<Copy>("copyKotisatamaAssets") {
+    description = "Copy Kotisatama/Katselin config into APK assets from engine root"
+    val localWhitelist = File("$engineRoot/index-data/cache/whitelist.json")
+    val trackedWhitelist = File("$engineRoot/config/whitelist.json")
+    val whitelist = if (localWhitelist.exists()) localWhitelist else trackedWhitelist
+    from(whitelist) {
+        into("kotisatama")
+        rename { "whitelist.json" }
+    }
+    from("$engineRoot/config/search-index/documents.json") {
+        into("kotisatama")
+        rename { "documents.json" }
+    }
+    from("$engineRoot/resources/resource_protocol") {
+        into("kotisatama/resources/resource_protocol")
+    }
+    val indexDump = File("$engineRoot/index-data/index.dump")
+    if (indexDump.exists()) {
+        from(indexDump) {
+            into("kotisatama")
+            rename { "index.dump" }
+        }
+    }
+    val meilisearchBin = File("src/main/assets/kotisatama/bin/meilisearch")
+    if (meilisearchBin.exists()) {
+        from(meilisearchBin) {
+            into("kotisatama/bin")
+        }
+    }
+    into("src/main/assets")
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyKotisatamaAssets")
+}
+
+dependencies {
+    if (findProject(":servoview-local") != null) {
+        implementation(project(":servoview-local"))
+    } else {
+        implementation(project(":servoview"))
+    }
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.material3.compose)
+    implementation(libs.androidx.material3.compose.adaptive)
+    implementation(libs.androidx.preference)
+}

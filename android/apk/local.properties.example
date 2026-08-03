@@ -1,0 +1,10 @@
+# Esimerkki — kopioi nimelle local.properties (ei gittiin)
+#
+# sdk.dir=C:\\Users\\YOU\\AppData\\Local\\Android\\Sdk
+# ndk.dir=C:\\Users\\YOU\\AppData\\Local\\Android\\Sdk\\ndk\\28.2.13676358
+#
+# Valinnainen moottoripolku (oletus: ../Kotisatama tai ./engine):
+# katselin.engine.root=C:\\Users\\YOU\\Kotisatama\\Kotisatama
+#
+# Valinnainen libservoshell.so-hakemisto:
+# servo.target.dir=C:\\Users\\YOU\\Kotisatama\\Kotisatama\\target\\aarch64-linux-android\\checked-release

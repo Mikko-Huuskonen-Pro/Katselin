@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!-- KOTISATAMA-PATCH: salli http(s)-käsittelijöiden resolvoiminen ilman domain-listaa ("Avaa sovelluksessa") — 允许解析http(s)处理器而无需域名列表（"在应用中打开"） -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
+    </queries>
+
+    <!-- KOTISATAMA-PATCH: Kotisatama-launcher-ikoni (ei servo.webp upstream-ikonin tilalle) — Kotisatama启动图标（不替换upstream的servo.webp） -->
+    <!-- KOTISATAMA-PATCH: enableOnBackInvokedCallback ottaa käyttöön Predictive Back -eleen (API 33+); MainActivityn BackHandler käsittelee tapahtuman — enableOnBackInvokedCallback启用预测性返回手势（API 33+）；由MainActivity的BackHandler处理事件 -->
+    <!-- KOTISATAMA-PATCH: extractNativeLibs via packaging.jniLibs.useLegacyPackaging (build.gradle.kts) — PoC1/Meilisearch exec — 通过useLegacyPackaging启用extractNativeLibs -->
+    <application android:label="@string/app_name" android:icon="@mipmap/kotisatama"
+        android:enableOnBackInvokedCallback="true">
+        <activity android:name=".MainActivity"
+            android:configChanges="density|keyboardHidden|navigation|orientation|screenSize|uiMode"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+            <meta-data android:name="android.app.lib_name" android:value="servo" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Web browser intents -->
+            <intent-filter>
+              <action android:name="android.intent.action.VIEW" />
+              <category android:name="android.intent.category.DEFAULT" />
+              <category android:name="android.intent.category.BROWSABLE" />
+              <data android:scheme="http" />
+              <data android:scheme="https" />
+              <data android:scheme="data" />
+              <data android:scheme="javascript" />
+            </intent-filter>
+            <intent-filter>
+              <action android:name="android.intent.action.VIEW" />
+              <category android:name="android.intent.category.DEFAULT" />
+              <category android:name="android.intent.category.BROWSABLE" />
+              <data android:scheme="file" />
+              <data android:scheme="http" />
+              <data android:scheme="https" />
+              <data android:mimeType="text/html"/>
+              <data android:mimeType="text/plain"/>
+              <data android:mimeType="application/xhtml+xml"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".SettingsActivity"
+            android:configChanges="density|keyboardHidden|navigation|orientation|screenSize|uiMode"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+        </activity>
+        <activity android:name=".HistoryActivity"
+            android:configChanges="density|keyboardHidden|navigation|orientation|screenSize|uiMode"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+        </activity>
+    </application>
+
+</manifest>
