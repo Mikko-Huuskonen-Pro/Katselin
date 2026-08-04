@@ -6,10 +6,13 @@
 package org.servo.servoshell;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
+
+import androidx.preference.PreferenceManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -23,6 +26,11 @@ import java.io.OutputStream;
 public final class KotisatamaAssets {
     private static final String TAG = "KotisatamaAssets";
     private static final String ASSET_PREFIX = "kotisatama/";
+    /** SharedPreferences key — matches SettingsActivity. */
+    public static final String PREF_CONSENT_MODE = "consent_mode";
+    public static final String CONSENT_MODE_REQUIRED = "required";
+    public static final String CONSENT_MODE_ALL = "all";
+    public static final String CONSENT_MODE_OFF = "off";
 
     private KotisatamaAssets() {}
 
@@ -38,6 +46,11 @@ public final class KotisatamaAssets {
         File indexDump = extractAssetIfPresent(context, ASSET_PREFIX + "index.dump", new File(base, "index.dump"));
         // Legacy glibc binary in assets — only used if jniLibs libmeilisearch.so is missing.
         File meilisearchAsset = extractAssetIfPresent(context, ASSET_PREFIX + "bin/meilisearch", new File(base, "bin/meilisearch"));
+        // Consent-O-Matic standalone bundle (size-checked so APK updates replace stale copy).
+        File consentScript = extractAssetIfPresent(
+                context,
+                ASSET_PREFIX + "consent-o-matic.js",
+                new File(base, "consent-o-matic.js"));
 
         // servo:haku ym. — sama resource_protocol kuin desktopissa.
         File resourcesRoot = new File(base, "resources");
@@ -59,6 +72,9 @@ public final class KotisatamaAssets {
         // KOTISATAMA-PATCH: prefer NDK PIE in nativeLibraryDir (Android 10+ exec-safe) — 优先使用jniLibs中的可执行文件
         File meilisearchNative = new File(context.getApplicationInfo().nativeLibraryDir, "libmeilisearch.so");
         File meilisearch = meilisearchNative.isFile() ? meilisearchNative : meilisearchAsset;
+
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        String consentMode = normalizeConsentMode(prefs.getString(PREF_CONSENT_MODE, CONSENT_MODE_REQUIRED));
 
         try {
             Os.setenv("KOTISATAMA_DATA_DIR", base.getAbsolutePath(), true);
@@ -91,8 +107,37 @@ public final class KotisatamaAssets {
             } else {
                 Log.w(TAG, "Meilisearch binary not bundled — local search unavailable offline");
             }
+            Os.setenv("KOTISATAMA_CONSENT_MODE", consentMode, true);
+            if (consentScript != null && !CONSENT_MODE_OFF.equals(consentMode)) {
+                Os.setenv("KOTISATAMA_CONSENT_SCRIPT", consentScript.getAbsolutePath(), true);
+                Log.i(TAG, "Consent script: " + consentScript.getAbsolutePath() + " (mode=" + consentMode + ")");
+            } else if (CONSENT_MODE_OFF.equals(consentMode)) {
+                Log.i(TAG, "Consent-O-Matic disabled by preference");
+            } else {
+                Log.w(TAG, "Consent-O-Matic bundle not in assets — cookie automation unavailable");
+            }
         } catch (ErrnoException e) {
             Log.e(TAG, "Failed to set Kotisatama environment variables", e);
+        }
+    }
+
+    public static String normalizeConsentMode(String raw) {
+        if (raw == null) {
+            return CONSENT_MODE_REQUIRED;
+        }
+        switch (raw.toLowerCase()) {
+            case CONSENT_MODE_ALL:
+            case "accept_all":
+                return CONSENT_MODE_ALL;
+            case CONSENT_MODE_OFF:
+            case "disabled":
+            case "false":
+            case "0":
+                return CONSENT_MODE_OFF;
+            case CONSENT_MODE_REQUIRED:
+            case "necessary":
+            default:
+                return CONSENT_MODE_REQUIRED;
         }
     }
 

@@ -176,6 +176,21 @@ tasks.register<Copy>("copyKotisatamaAssets") {
             into("kotisatama/bin")
         }
     }
+    // Consent-O-Matic standalone bundle (npm run build-katselin in sibling repo).
+    val consentBundle = katselinRoot().parentFile.resolve(
+        "Katselin-Consent-O-Matic/dist/consent-katselin.js"
+    )
+    if (consentBundle.isFile) {
+        from(consentBundle) {
+            into("kotisatama")
+            rename { "consent-o-matic.js" }
+        }
+    } else {
+        logger.warn(
+            "Consent-O-Matic bundle missing at ${consentBundle.absolutePath} — " +
+                "run: cd ../Katselin-Consent-O-Matic && npm run build-katselin"
+        )
+    }
     into("src/main/assets")
 }
 

@@ -90,7 +90,10 @@ public class ServoView extends SurfaceView
     // View
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK &&
+                event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_UP &&
+                event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_DOWN &&
+                event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_MUTE) {
             servo.onKeyDown(keyCode, event);
             return true;
         }
@@ -99,7 +102,10 @@ public class ServoView extends SurfaceView
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
-        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
+        if (event.getKeyCode() != KeyEvent.KEYCODE_BACK &&
+                event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_UP &&
+                event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_DOWN &&
+                event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_MUTE) {
             servo.onKeyUp(keyCode, event);
             return true;
         }
@@ -190,6 +196,31 @@ public class ServoView extends SurfaceView
     public void setExperimentalMode(boolean enable) {
         if (servo != null) {
             servo.setExperimentalMode(enable);
+        }
+    }
+
+    public String listWebViews() {
+        if (servo != null) {
+            return servo.listWebViews();
+        }
+        return "[]";
+    }
+
+    public void newWebView() {
+        if (servo != null) {
+            servo.newWebView();
+        }
+    }
+
+    public void activateWebView(int index) {
+        if (servo != null) {
+            servo.activateWebView(index);
+        }
+    }
+
+    public void closeWebView(int index) {
+        if (servo != null) {
+            servo.closeWebView(index);
         }
     }
 

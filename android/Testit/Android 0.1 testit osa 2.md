@@ -93,6 +93,10 @@ Selain ei saa estää Androidin normaalia äänenvoimakkuuden säätöä eikä j
 - Kerro lopuksi, mitkä tiedostot muuttuivat, mikä oli juurisyy ja miten korjaus testattiin.
 
 
-## Katselin.fi etusivun tilalle uusi sivu: Kotisatama.
+## Katselin.fi etusivun tilalle uusi sivu: Kotisatama (Älä tee vielä tätä).
 
 - Kun selaim avautuu, ensimmäisenä näkyviin tulee kotisatama sivu. Siinä neuvotaan miten paikallinen hakukone toimii (Nuoli ylös osoitepalkkiin) Miten seurannanesto pelaa, miten evästeiden automatiikka pelaa. Lokikirjan käyttöön lopuksi ohjeet, katselin ei voi kehittyä ilman aktiivista yhteisöä. Valkoinen teema sivulla, rauhoittava
+
+## Google kun haet, meilisearch tarjoaa vain mapsiä ja kääntäjää. 
+
+Voisiko hakutuloksissa aina olla vaihtoehto "Avomeri" joka ohjaa sinne? Näin kierretään ongelma, että käyttäjä jää jumiin, kun haluaisi googlata jotain, mutta se ei valkoisissa sivuissa enään (Katso kuva Google.png testit kansiosta mille sivulle Avomeri vaihtoehto. Jos sitä klikkaa, tulee varoitus sivu avomerestä ja sitten Qwant-hakusivu, eli normaali avomeri-polku).

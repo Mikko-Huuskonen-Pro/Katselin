@@ -10,12 +10,17 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,9 +30,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 
@@ -61,6 +68,8 @@ class SettingsActivity : ComponentActivity() {
                         preferences = preferences,
                         preferenceKey = "experimental",
                     )
+                    HorizontalDivider()
+                    ConsentModeSection(preferences = preferences)
                 }
             }
         }
@@ -87,5 +96,54 @@ class SettingsActivity : ComponentActivity() {
                 )
             },
         )
+    }
+
+    @Composable
+    private fun ConsentModeSection(preferences: SharedPreferences) {
+        val options = listOf(
+            KotisatamaAssets.CONSENT_MODE_REQUIRED to R.string.settings_consent_required,
+            KotisatamaAssets.CONSENT_MODE_ALL to R.string.settings_consent_all,
+            KotisatamaAssets.CONSENT_MODE_OFF to R.string.settings_consent_off,
+        )
+        var selected by remember {
+            mutableStateOf(
+                KotisatamaAssets.normalizeConsentMode(
+                    preferences.getString(
+                        KotisatamaAssets.PREF_CONSENT_MODE,
+                        KotisatamaAssets.CONSENT_MODE_REQUIRED,
+                    ),
+                ),
+            )
+        }
+
+        Text(
+            text = stringResource(R.string.settings_consent_title),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+        )
+        Text(
+            text = stringResource(R.string.settings_consent_summary),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+        options.forEach { (value, labelRes) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        selected = value
+                        preferences.edit { putString(KotisatamaAssets.PREF_CONSENT_MODE, value) }
+                    }
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(
+                    selected = selected == value,
+                    onClick = {
+                        selected = value
+                        preferences.edit { putString(KotisatamaAssets.PREF_CONSENT_MODE, value) }
+                    },
+                )
+                Text(text = stringResource(labelRes))
+            }
+        }
     }
 }

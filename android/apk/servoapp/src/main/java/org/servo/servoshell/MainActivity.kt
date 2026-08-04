@@ -17,12 +17,18 @@ import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.selectAll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -39,19 +45,25 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.getSystemService
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import org.servo.servoview.Servo
 import org.servo.servoview.ServoView
@@ -68,6 +80,12 @@ class MainActivity : ComponentActivity(), Servo.Client {
     private var blockedTotalState = mutableStateOf(0L)
     private var blockingActiveState = mutableStateOf(false)
     private var overflowMenuExpanded = mutableStateOf(false)
+    // KOTISATAMA-PATCH: hakuwidget / EXTRA_FOCUS_SEARCH — 搜索小组件聚焦地址栏。
+    private var focusSearchState = mutableStateOf(false)
+    // KOTISATAMA-PATCH: välilehtivalitsin — 标签页选择器。
+    private var tabsDialogOpen = mutableStateOf(false)
+    private var tabEntriesState = mutableStateOf<List<TabEntry>>(emptyList())
+    private var tabCountState = mutableStateOf(1)
     private var mediaSession: MediaSession? = null
     private lateinit var historyManager: HistoryManager
     private var currentUrl = ""
@@ -95,6 +113,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
         historyManager = HistoryManager(this)
 
         updateSettingsIfNecessary(true)
+        handleLaunchIntent(intent, fromNewIntent = false)
 
         setContent {
             val isWindowWidthAtLeastMedium = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(600)
@@ -121,6 +140,8 @@ class MainActivity : ComponentActivity(), Servo.Client {
                         }
                         Omnibox(
                             urlTextFieldState,
+                            requestFocus = focusSearchState.value,
+                            onFocusHandled = { focusSearchState.value = false },
                             onSearch = { search ->
                                 loadUrl(search)
                                 servoView.requestFocus()
@@ -173,12 +194,10 @@ class MainActivity : ComponentActivity(), Servo.Client {
                                 )
                             }
                         }
+                        // KOTISATAMA-PATCH: Asetukset/Historia vain overflowissa; välilehdet yläpalkissa leveällä — 设置/历史仅在溢出菜单；宽屏标签页在顶栏。
                         if (isWindowWidthAtLeastMedium) {
-                            IconButton(onClick = ::onSettingsMenuItemClicked) {
-                                Icon(painterResource(R.drawable.settings), stringResource(R.string.options))
-                            }
-                            IconButton(onClick = ::onHistoryMenuItemClicked) {
-                                Icon(painterResource(R.drawable.history), stringResource(R.string.history_title))
+                            IconButton(onClick = ::onTabsMenuItemClicked) {
+                                Text(tabCountState.value.toString())
                             }
                         }
                     }
@@ -230,17 +249,14 @@ class MainActivity : ComponentActivity(), Servo.Client {
                                 },
                                 label = { Text(stringResource(R.string.blocked_trackers)) },
                             )
+                            // KOTISATAMA-PATCH: Asetukset/Historia → Välilehdet — 设置/历史→标签页
                             NavigationBarItem(
-                                selected = false,
-                                onClick = ::onSettingsMenuItemClicked,
-                                icon = { Icon(painterResource(R.drawable.settings), null) },
-                                label = { Text(stringResource(R.string.options)) },
-                            )
-                            NavigationBarItem(
-                                selected = false,
-                                onClick = ::onHistoryMenuItemClicked,
-                                icon = { Icon(painterResource(R.drawable.history), null) },
-                                label = { Text(stringResource(R.string.history_title)) },
+                                selected = tabsDialogOpen.value,
+                                onClick = ::onTabsMenuItemClicked,
+                                icon = {
+                                    Text(tabCountState.value.toString())
+                                },
+                                label = { Text(stringResource(R.string.tabs_title)) },
                             )
                         }
                     }
@@ -253,6 +269,15 @@ class MainActivity : ComponentActivity(), Servo.Client {
                 // KOTISATAMA-PATCH: järjestelmän takaisin-painike/ele tekee täsmälleen saman kuin oma Takaisin-painike; kun historia loppuu, BackHandler on pois käytöstä ja Android suorittaa oletustoiminnon — 系统返回键/手势执行与自带返回按钮完全相同的操作；历史耗尽时BackHandler被禁用，Android执行默认行为
                 BackHandler(enabled = canGoBackState.value) {
                     onHistoryBackMenuItemClicked()
+                }
+                if (tabsDialogOpen.value) {
+                    TabsDialog(
+                        tabs = tabEntriesState.value,
+                        onDismiss = { tabsDialogOpen.value = false },
+                        onNewTab = ::onNewTabClicked,
+                        onActivate = ::onActivateTabClicked,
+                        onClose = ::onCloseTabClicked,
+                    )
                 }
             }
         }
@@ -273,8 +298,11 @@ class MainActivity : ComponentActivity(), Servo.Client {
         val log = intent.getStringExtra("servolog")
         servoView.setServoArgs(args, log, settings.experimental)
 
-        if (Intent.ACTION_VIEW == intent.action) {
+        if (Intent.ACTION_VIEW == intent.action && intent.data != null) {
             servoView.loadUri(intent.data.toString())
+        } else if (isWidgetLaunch(intent)) {
+            // KOTISATAMA-PATCH: widget → about:blank ensimmäiselle välilehdelle (initialUri) — 小组件首标签空白页。
+            openBlankSearchPage()
         }
     }
 
@@ -317,6 +345,44 @@ class MainActivity : ComponentActivity(), Servo.Client {
 
     private fun onHistoryMenuItemClicked() {
         startActivityForResult(Intent(this, HistoryActivity::class.java), HISTORY_REQUEST_CODE)
+    }
+
+    private fun onTabsMenuItemClicked() {
+        refreshTabEntries()
+        tabsDialogOpen.value = true
+    }
+
+    private fun onNewTabClicked() {
+        servoView.newWebView()
+        servoView.postDelayed({
+            refreshTabEntries()
+            openBlankSearchPage()
+            focusSearchState.value = true
+            tabsDialogOpen.value = false
+        }, 150)
+    }
+
+    private fun onActivateTabClicked(index: Int) {
+        servoView.activateWebView(index)
+        tabsDialogOpen.value = false
+        servoView.postDelayed({ refreshTabEntries() }, 150)
+    }
+
+    private fun onCloseTabClicked(index: Int) {
+        servoView.closeWebView(index)
+        servoView.postDelayed({
+            refreshTabEntries()
+            if (tabEntriesState.value.isEmpty()) {
+                tabsDialogOpen.value = false
+            }
+        }, 150)
+    }
+
+    private fun refreshTabEntries() {
+        val json = servoView.listWebViews()
+        val tabs = parseTabEntries(json)
+        tabEntriesState.value = tabs
+        tabCountState.value = tabs.size.coerceAtLeast(1)
     }
 
     private fun onReportMenuItemClicked() {
@@ -399,14 +465,16 @@ class MainActivity : ComponentActivity(), Servo.Client {
 
     override fun onTitleChanged(title: String?) {
         currentTitle = title.orEmpty()
+        refreshTabEntries()
     }
 
     override fun onUrlChanged(url: String?) {
         val url = url.orEmpty()
-        urlTextFieldState.edit { replace(0, length, url) }
+        urlTextFieldState.edit { replace(0, length, omniboxDisplayUrl(url)) }
         currentUrl = url
         showReportState.value = servoView.kotisatamaShouldShowReport(currentUrl)
         refreshBlockedStats()
+        refreshTabEntries()
     }
 
     override fun onHistoryChanged(canGoBack: Boolean, canGoForward: Boolean) {
@@ -415,7 +483,55 @@ class MainActivity : ComponentActivity(), Servo.Client {
         canGoForwardState.value = canGoForward
     }
 
+    override fun onOpenExternalResource(url: String?, mimeType: String?, filename: String?) {
+        isRefreshingState.value = false
+        KotisatamaUi.enqueueDownload(this, url.orEmpty(), mimeType, filename)
+    }
+
     override fun onRedrawing(redrawing: Boolean) {
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleLaunchIntent(intent, fromNewIntent = true)
+    }
+
+    private fun isWidgetLaunch(intent: Intent?): Boolean {
+        return intent?.getBooleanExtra(EXTRA_FOCUS_SEARCH, false) == true ||
+            intent?.getBooleanExtra(EXTRA_OPEN_BLANK, false) == true
+    }
+
+    private fun handleLaunchIntent(intent: Intent?, fromNewIntent: Boolean) {
+        // KOTISATAMA-PATCH: widget avaa uuden tyhjän välilehden + fokusoi omniboxin — 小组件打开新空白标签并聚焦搜索栏。
+        if (!isWidgetLaunch(intent)) return
+        focusSearchState.value = intent?.getBooleanExtra(EXTRA_FOCUS_SEARCH, false) == true
+        if (!::servoView.isInitialized) return
+        if (fromNewIntent) {
+            openNewTabFromWidget()
+        } else {
+            openBlankSearchPage()
+        }
+    }
+
+    private fun openNewTabFromWidget() {
+        urlTextFieldState.edit { replace(0, length, "") }
+        focusSearchState.value = true
+        servoView.newWebView()
+        servoView.postDelayed({
+            refreshTabEntries()
+            urlTextFieldState.edit { replace(0, length, "") }
+            focusSearchState.value = true
+        }, 150)
+    }
+
+    private fun omniboxDisplayUrl(url: String): String {
+        return if (url.equals("about:blank", ignoreCase = true)) "" else url
+    }
+
+    private fun openBlankSearchPage() {
+        servoView.loadUri("about:blank")
+        urlTextFieldState.edit { replace(0, length, "") }
     }
 
     public override fun onPause() {
@@ -489,6 +605,12 @@ class MainActivity : ComponentActivity(), Servo.Client {
         // Identify which activity a result came from, if we ever have more
         // than one
         private const val HISTORY_REQUEST_CODE = 1
+
+        /** Intent extra: focus the omnibox (used by SearchWidgetProvider). */
+        const val EXTRA_FOCUS_SEARCH = "org.servo.servoshell.extra.FOCUS_SEARCH"
+
+        /** Intent extra: open about:blank instead of the default homepage (widget). */
+        const val EXTRA_OPEN_BLANK = "org.servo.servoshell.extra.OPEN_BLANK"
     }
 }
 
@@ -498,8 +620,21 @@ private fun Omnibox(
     textFieldState: TextFieldState,
     onSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
+    requestFocus: Boolean = false,
+    onFocusHandled: () -> Unit = {},
 ) {
     val searchBarState = rememberSearchBarState()
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(requestFocus) {
+        if (requestFocus) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+            textFieldState.edit { selectAll() }
+            onFocusHandled()
+        }
+    }
 
     SearchBar(
         state = searchBarState,
@@ -511,6 +646,7 @@ private fun Omnibox(
                 searchBarState = searchBarState,
                 onSearch = onSearch,
                 modifier = Modifier
+                    .focusRequester(focusRequester)
                     .onFocusChanged { focusState ->
                         if (focusState.isFocused) {
                             coroutineScope.launch {
@@ -522,5 +658,88 @@ private fun Omnibox(
             )
         },
         modifier = modifier,
+    )
+}
+
+private data class TabEntry(
+    val index: Int,
+    val title: String,
+    val url: String,
+    val active: Boolean,
+)
+
+private fun parseTabEntries(json: String): List<TabEntry> {
+    return try {
+        val array = JSONArray(json)
+        buildList {
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                add(
+                    TabEntry(
+                        index = obj.optInt("index", i),
+                        title = obj.optString("title"),
+                        url = obj.optString("url"),
+                        active = obj.optBoolean("active"),
+                    ),
+                )
+            }
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+}
+
+@Composable
+private fun TabsDialog(
+    tabs: List<TabEntry>,
+    onDismiss: () -> Unit,
+    onNewTab: () -> Unit,
+    onActivate: (Int) -> Unit,
+    onClose: (Int) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.tabs_title)) },
+        text = {
+            Column {
+                TextButton(onClick = onNewTab) {
+                    Text(stringResource(R.string.tabs_new))
+                }
+                LazyColumn {
+                    items(tabs, key = { it.index }) { tab ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onActivate(tab.index) }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = tab.title.ifBlank {
+                                        stringResource(R.string.tabs_empty_title)
+                                    } + if (tab.active) " *" else "",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = tab.url.ifBlank { "about:blank" },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            TextButton(onClick = { onClose(tab.index) }) {
+                                Text(stringResource(R.string.tabs_close))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
     )
 }

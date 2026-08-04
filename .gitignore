@@ -10,6 +10,7 @@
 
 # Native / meilisearch artifacts (fetched, not committed)
 android/apk/servoapp/src/main/assets/kotisatama/bin/meilisearch
+android/apk/servoapp/src/main/assets/kotisatama/consent-o-matic.js
 android/apk/servoapp/src/main/jniLibs/**/libmeilisearch.so
 
 # OS

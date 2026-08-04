@@ -7,12 +7,15 @@ package org.servo.servoshell;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.text.InputType;
 import android.view.View;
+import android.webkit.URLUtil;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -51,6 +54,39 @@ public final class KotisatamaUi {
             Toast.makeText(activity, R.string.open_in_app_none, Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
             Toast.makeText(activity, R.string.open_in_app_none, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public static void enqueueDownload(
+            Activity activity, String url, String mimeType, String filename) {
+        if (url == null || url.isEmpty()) {
+            Toast.makeText(activity, R.string.download_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            String guessedName = URLUtil.guessFileName(
+                    url,
+                    filename == null || filename.isEmpty() ? null : "attachment; filename=\"" + filename + "\"",
+                    mimeType == null || mimeType.isEmpty() ? null : mimeType);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle(guessedName);
+            request.setDescription(url);
+            request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, guessedName);
+            if (mimeType != null && !mimeType.isEmpty()) {
+                request.setMimeType(mimeType);
+            }
+            DownloadManager downloadManager =
+                    (DownloadManager) activity.getSystemService(Activity.DOWNLOAD_SERVICE);
+            if (downloadManager == null) {
+                Toast.makeText(activity, R.string.download_failed, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            downloadManager.enqueue(request);
+            Toast.makeText(activity, R.string.download_started, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(activity, R.string.download_failed, Toast.LENGTH_SHORT).show();
         }
     }
 

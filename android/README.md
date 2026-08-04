@@ -111,6 +111,12 @@ Nykyinen fallback: `seed_search`. Tuotantopolku: NDK-binääri
 | `KOTISATAMA_RESOURCES_DIR` | `servo:haku` ym. |
 | `KOTISATAMA_MEILISEARCH_BIN` | Binääri (nyt usein epäonnistuu → seed) |
 | `KOTISATAMA_MEILISEARCH_DB` | Indeksikanta |
+| `KOTISATAMA_CONSENT_SCRIPT` | Consent-O-Matic userscript-polku |
+| `KOTISATAMA_CONSENT_MODE` | `required` / `all` / `off` |
+
+## Widget
+
+Työpöytäwidget *Hae satamasta* (`SearchWidgetProvider`) avaa MainActivityn omnibox fokuksessa (`EXTRA_FOCUS_SEARCH`).
 
 ## UI (servoapp)
 

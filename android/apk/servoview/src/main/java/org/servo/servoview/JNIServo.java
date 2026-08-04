@@ -68,6 +68,15 @@ class JNIServo {
 
     native void doFrame();
 
+    // KOTISATAMA-PATCH: Android-välilehdet — Android标签页
+    native String listWebViews();
+
+    native void newWebView();
+
+    native void activateWebView(int index);
+
+    native void closeWebView(int index);
+
     // KOTISATAMA-PATCH: JNI-sillat whitelist-hakuun, lokikirjaan ja estotilastoihin — JNI桥接白名单搜索、日志本和拦截统计
     native String kotisatamaSearch(String query);
 
@@ -106,6 +115,8 @@ class JNIServo {
         void onUrlChanged(String url);
 
         void onHistoryChanged(boolean canGoBack, boolean canGoForward);
+
+        void onOpenExternalResource(String url, String mimeType, String filename);
 
         void onImeShow();
 

@@ -1,12 +1,12 @@
 # Katselin Android – Integraatiosuunnitelma
 
 **Päivämäärä:** 1.8.2026  
-**Päivitetty:** 3.8.2026 — Meilisearch Android **PASS** (live emulaattori); seuraavaksi vaihe 2 Consent / vaihe 4 UX  
-**Versio:** 2.8  
-**Haara:** Kotisatama `android-integraatio` (Rust) + Katselin-päärepo (APK/UI)  
-**Perustuu:** [Testit/Android 0.1 testit.md](Testit/Android%200.1%20testit.md), Kotisatama `AGENT.md`, `../docs/REPO-JAKO-SUUNNITELMA.md`
+**Päivitetty:** 4.8.2026 — Final polish: välilehti-UI, widget-korjaukset, #10 kuvake, #16 Katselin.fi, lataukset + volume (0.1 osa 2)  
+**Versio:** 2.11  
+**Haara:** Kotisatama `android-integraatio` (Rust) + Katselin-päärepo (APK/UI) + `Katselin-Consent-O-Matic` `katselin-bundle` + `Katselin.fi`  
+**Perustuu:** [Testit/Android 0.1 testit.md](Testit/Android%200.1%20testit.md), [Testit/Android 0.1 testit osa 2.md](Testit/Android%200.1%20testit%20osa%202.md), Kotisatama `AGENT.md`, `../docs/REPO-JAKO-SUUNNITELMA.md`
 
-> **v2.8:** Meilisearch Android valmis: PoC 1–4a + M1–M3 + live-varmistus (spawn, `/health`, 2382 dokuments). Seed toimii; M4 dump-CDN valinnainen. Seuraava integraatiotyö: vaihe 2 Consent-O-Matic (#14) tai vaihe 4 UX (#4/#11/#13).
+> **v2.11:** Final polish ennen livetestausta. Välilehti-UI alapalkissa; widget → uusi välilehti + tyhjä omnibox; #10 punainen K mustalla taustalla; #16 Katselin.fi valkoinen teema + uusi logo; Android 0.1 osa 2: DownloadManager + volume-näppäimet. Seuraava: **vaihe 5** livetestaus (Testit 0.2, Cover Your Tracks, arm64).
 
 ---
 
@@ -16,9 +16,9 @@ Android-versio on nyt toimivassa perusversiossa. Tässä haarassa integroidaan k
 
 | Forkki | Rooli | Testiraportin linkitys |
 |---|---|---|
-| `adblock-Katselin` | Seurannanesto (Brave adblock-rust 0.13.2) | #8 Cover Your Tracks (🔴) |
-| `Katselin-Consent-O-Matic` | Evästeiden automaattinen käsittely (Consent-O-Matic 1.1.5) | #14 Evästeiden hyväksyntä (💡) |
-| `Katselin-haku` | Meilisearch Androidille (Meilisearch 1.51.0) | Kokonaisarvio: "meilisearch pitää saada toimimaan androidilla" |
+| `adblock-Katselin` | Seurannanesto (Brave adblock-rust 0.13.2) | #8 Cover Your Tracks (🟡 Active; livetesti avoin) |
+| `Katselin-Consent-O-Matic` | Evästeiden automaattinen käsittely (Consent-O-Matic 1.1.5) | #14 Evästeiden hyväksyntä (✅ bundle; banneritesti suositeltava) |
+| `Katselin-haku` | Meilisearch Androidille (Meilisearch 1.51.0) | ✅ NDK subprocess (live PASS 3.8.2026) |
 
 Lisäksi mukana testiraportin muut huomiot (nimi, kuvake, Google-kierontie, Satama/Telakka, emojit, välilehdet, hakuwidget, whitelist-lisäykset).
 
@@ -41,11 +41,13 @@ Testiraportin #8 (Cover Your Tracks: *Blocking tracking ads? No / Blocking invis
 - Android-laitteella tuo polku (build-koneen WSL-polkua vastaava merkkijono) ei ole olemassa → `load()` epäonnistuu → `service.rs::from_bundled_filters()` lokittaa varoituksen ja palauttaa `Self::inactive()` (**fail-open**).
 - `copyKotisatamaAssets` (`build.gradle.kts:143–173`) kopioi whitelistin, documents.json:n, resource_protocolin ja meilisearch-binäärin – **mutta ei `filters.txt`:tä**. Ympäristömuuttujaa listalle ei ole.
 
-Eli Androidilla estoja ei tehdä lainkaan. Moottori (`adblock`-crate, path-riippuvuus `../../../../adblock-Katselin`) ja sieppauspiste (`running_app_state.rs::load_web_resource()` → `kotisatama::should_block_web_resource()`) ovat alustariippumattomia ja toimivat, kun lista latautuu.
+Eli Androidilla estoja ei tehty lainkaan (1.8.2026). Moottori (`adblock`-crate, path-riippuvuus `../../../../adblock-Katselin`) ja sieppauspiste (`running_app_state.rs::load_web_resource()` → `kotisatama::should_block_web_resource()`) ovat alustariippumattomia ja toimivat, kun lista latautuu.
 
-**Varmistettu init-ketju (v2):** `running_app_state.rs:255` kutsuu `kotisatama::init()` → `kotisatama.rs:110` `from_bundled_filters()` → `kotisatama.rs:111` lokittaa tilan. EGL/Android-polku käyttää samaa `RunningAppState`:a (`egl/app.rs:357`), joten palvelu **käynnistyy laitteella, mutta jää `Inactive`-tilaan**. Diagnoosi on varmistettavissa suoraan: `adb logcat | grep content-blocking` → `"Kotisatama content-blocking: Inactive"`.
+**Varmistettu init-ketju (v2, historiallinen diagnoosi):** palvelu käynnistyi laitteella mutta jäi `Inactive`-tilaan. Diagnoosi: `adb logcat | grep content-blocking` → `"Kotisatama content-blocking: Inactive"`.
 
-**Toinen, erillinen puute (v2): listan kattavuus.** Nykyinen `assets/filters.txt` on 78-rivinen "moderate"-lista (Google Ads, ~20 mainosverkkoa, ~25 seurantadomainia, polkukaavoja). Cover Your Tracks käyttää kolmea simulointidomainia:
+**Korjattu vaiheessa 1 (3–4.8.2026):** `filters.txt` bundlattu (`include_str!` / asset-polku), lista kattavampi (mm. Cover Your Tracks -domainit), estolaskuri-UI. Emulaattori: `content-blocking: Active`. Cover Your Tracks Yes/Yes = vaihe 5 livetesti.
+
+**Toinen, erillinen puute (v2, historiallinen): listan kattavuus.** Vanha `assets/filters.txt` oli 78-rivinen "moderate"-lista eikä kattanut Cover Your Tracks -simulaattoreita:
 
 | EFF:n testidomain | Simuloi | Vaatimus |
 |---|---|---|
@@ -53,14 +55,14 @@ Eli Androidilla estoja ei tehdä lainkaan. Moottori (`adblock`-crate, path-riipp
 | `eviltracker.net` | Näkymätön tracking beacon | **Pitää estää** |
 | `do-not-tracker.org` | DNT-politiikan noudattava domain | **Pitää latautua** (ei saa estää) |
 
-Nykylista ei kata kahta ensimmäistä → Cover Your Tracks näyttäisi "No" **vaikka latauskorjaus tehtäisiin**. Listaa on siis laajennettava (vähintään näillä kahdella; suositus: EasyPrivacy-pohjainen kattavuus, ks. vaihe 1 tehtävä 2).
+**Korjattu vaiheessa 1:** lista laajennettu (mm. nuo domainit + EasyPrivacy-pohja). Livetest Cover Your Tracks Yes/Yes = vaihe 5.
 
-### 2.3 Consent-O-Matic – ei vielä kytkettyä
+### 2.3 Consent-O-Matic – kytketty (4.8.2026)
 
-- Servossa on valmis injektiomekanismi: `UserContentManager::add_script()` (`components/servo/user_content_manager.rs`), kytketty **vain desktopilla** (`ports/servoshell/desktop/app.rs:115–124`, `--userscripts`-lippu).
-- Android EGL-polulla (`ports/servoshell/egl/app.rs`) userskriptejä ei rekisteröidä lainkaan.
-- Forkki on muuttamaton upstream v1.1.5. Ydinmoottori (`Extension/ConsentEngine.js` + `CMP/Detector/Action/Consent/Matcher/Tools`) on puhdasta DOM-JS:ää; WebExtension-riippuvuudet (`chrome.storage`, `chrome.runtime`-viestintä, sääntöjen haku GitHubista ajonaikaisesti) pitää shimata/bundlata.
-- Hyvä uutinen: kategoriat A/B/D/E/F/X ovat oletuksena `false` (`GDPRConfig.defaultValues`) – eli "Hyväksy vain pakolliset" on jo moottorin oletuskäytös.
+- **Bundle:** `Katselin-Consent-O-Matic` haara `katselin-bundle` — `npm run build-katselin` → `dist/consent-katselin.js` (~447 KB IIFE; 204 CMP-sääntöä inline; `chrome.storage` / `chrome.runtime` shimit; CSS injektoidaan).
+- **EGL:** `egl/app.rs` kutsuu `kotisatama::register_consent_script` (`KOTISATAMA_CONSENT_MODE` + `KOTISATAMA_CONSENT_SCRIPT`). Mode-preamble: `window.__KATSELIN_CONSENT_MODE__`.
+- **APK:** `copyKotisatamaAssets` kopioi bundlen → `kotisatama/consent-o-matic.js`; `KotisatamaAssets.prepare` purkaa + asettaa env; `SettingsActivity` valinta *Evästeiden automaattikäsittely* (`consent_mode`: required/all/off, oletus required; vaatii restartin).
+- Offline: ei GitHub-hakua ajonaikaisesti.
 
 ### 2.4 Meilisearch – binäärispawn ei toimi Androidilla
 
@@ -69,7 +71,7 @@ Vastaus testiraportin kokonaisarvion kysymykseen ("mitä tarkoitettiin, ettei me
 1. Viralliset Meilisearch-binäärit on dynaamisesti linkitetty **glibc**:hen; Androidin **bionic**-libc ei suorita niitä → spawn epäonnistuu → haku käyttää `seed_search`-varahakua (dokumentoitu `support/android/README.md`).
 2. Lisärajoite: Android 10+ (targetSdk 29+) estää SELinux-politiikalla koodin suorittamisen sovelluksen yksityisestä **datahakemistosta** – nykyinen `KotisatamaAssets`-malli (purkaa `files/bin/meilisearch` + `setExecutable`, `KotisatamaAssets.java:67–69`) on siksi epäluotettava. **Mutta** sovelluksen **native library directory** (`ApplicationInfo.nativeLibraryDir`) on exec-sallittu: tunnettu malli on paketoida suoritettava binääri APK:hon nimellä `libmeilisearch.so` (jniLibs + `extractNativeLibs`), jolloin asennusohjelma sijoittaa sen native-lib-hakemistoon ja `exec()` onnistuu. Spawn-arkkitehtuuri on siis pelastettavissa ilman kirjastomallia.
 3. **AGENT.md-rajoite (määräävä):** AGENT.md kieltää eksplisiittisesti kirjastotason upotuksen: *"Älä yritä upottaa Meilisearchia kirjastotasolla – `components/kotisatama/search/` on HTTP-client ja prosessinhallinta, ei Meilisearch-core."* Arkkitehtuuri pysyy siis: bundlattu binääri → subprocess → `kotisatama-search` kysyy HTTP:llä `127.0.0.1:7700`. Kirjastomalli (JNI, prosessin sisään) on sallittu vain jos AGENT.md:tä päätetään erikseen muuttaa.
-4. `Katselin-haku`-forkissa ei ole vielä mitään Android-build-tukea (ei target-konfiguraatiota, CI-jobia tai NDK-ohjeita). Forkin koodi-poikkeama upstreamista: MIT-only-lisenssi (LICENSE-EE poistettu) + tuotu EE-portainen network/sharding-kokeilu (CE-stubien takana) – ei Android-työtä.
+4. **Historiallinen (1.8.):** `Katselin-haku`-forkissa ei ollut Android-build-tukea. **Korjattu vaiheessa 3:** NDK-käännös + `libmeilisearch.so` + spawn; live PASS 3.8.2026.
 
 Cross-käännöksen pääesteet (riippuvuuspuusta): `heed/lmdb-master-sys` (C-käännös, todennäköisesti tarvitsee `lmdb-posix-sem`-featuren bionicille), `onig_sys` (tokenizers), `libmimalloc-sys`, `candle/tokenizers`-ML-pino (koko/muisti), `actix-web`-palvelinmalli (korvattava kirjastorajapinnalla).
 
@@ -77,14 +79,20 @@ Cross-käännöksen pääesteet (riippuvuuspuusta): `heed/lmdb-master-sys` (C-k�
 
 | Komponentti | Desktop | Android tänään | Pääpuute |
 |---|---|---|---|
-| Seurannanesto (verkko) | ✅ Toimii | 🔴 Fail-open (lista ei lataudu) | Listan paketointi + latauspolku |
-| Estolaskuri-UI | ✅ Työkalurivissä | ❌ Ei UI:ta | JNI + alapalkki; `BlockingStatistics` vain sivulaskuri (kokonaislaskuri lisättävä) |
-| Cosmetic-esto | ❌ Ei toteutettu | ❌ | Uusi työ (voi myöhemmäksi) |
+| Seurannanesto (verkko) | ✅ Toimii | ✅ Active (bundled filters) | Cover Your Tracks livetesti (Yes/Yes) |
+| Estolaskuri-UI | ✅ Työkalurivissä | ✅ Alapalkki + dialogi | – |
+| Cosmetic-esto | ❌ Ei toteutettu | ❌ | Myöhemmäksi (päätös) |
 | Whitelist-valvonta | ✅ | ✅ | – |
-| Haku (seed) | ✅ | ✅ | Laatu/kattavuus (Satama-kohteet) |
+| Haku (seed) | ✅ | ✅ | – |
 | Haku (Meilisearch) | ✅ localhost:7700 | ✅ NDK `libmeilisearch.so` + spawn (live PASS 3.8.) | M4 dump-CDN valinnainen |
-| JS-injektio | ✅ `--userscripts` | ❌ Ei kytketty | EGL-kytkennät + JNI |
-| Consent-O-Matic | – | ❌ | Bundle + shimit + kytkennät |
+| JS-injektio | ✅ `--userscripts` | ✅ Consent userscript EGL:ssä | – |
+| Consent-O-Matic | – | ✅ bundle + env + asetukset; logcat PASS | Manuaalinen banneritesti (yle.fi) |
+| Välilehdet (UI + max 20) | ✅ Desktop | ✅ Alapalkki + dialogi + LRU | Max-raja / throttling livetestien jälkeen (emulaattorilla 5 välilehteä raskas) |
+| Hakuwidget | – | ✅ Uusi välilehti + tyhjä omnibox | – |
+| Lataukset (PDF/ZIP/…) | – | ✅ DownloadManager-handoff | Livetest laitteella |
+| Volume-näppäimet | – | ✅ Passthrough Androidille | Livetest overlay |
+| Sovelluskuvake (#10) | – | ✅ Punainen K mustalla | – |
+| Katselin.fi (#16) | – | ✅ Valkoinen teema + uusi logo | Julkaisu / DNS |
 
 ---
 
@@ -92,9 +100,11 @@ Cross-käännöksen pääesteet (riippuvuuspuusta): `heed/lmdb-master-sys` (C-k�
 
 | Repo | Haara | Tarkoitus |
 |---|---|---|
-| `Kotisatama/Kotisatama` | **`android-integraatio`** ✅ luotu | Pääintegraatiohaara – kaikki Android-työ |
-| `Katselin-Consent-O-Matic` | `katselin-bundle` (luodaan vaiheessa 2) | Standalone JS-bundlen build-kohde |
-| `Katselin-haku` | `android-ndk` (luodaan vaiheessa 3) | NDK-käännös + subprocess `libmeilisearch.so` |
+| `Kotisatama/Kotisatama` | **`android-integraatio`** ✅ | Pääintegraatiohaara – Rust/Servo Android-työ |
+| `Katselin` | päärepo / paikallinen työ | APK, UI, widget, kuvake, `INTEGRAATIO-SUUNNITELMA.md` |
+| `Katselin-Consent-O-Matic` | **`katselin-bundle`** ✅ | Standalone JS-bundlen build-kohde (`npm run build-katselin`) |
+| `Katselin-haku` | NDK-työ tehty | NDK-käännös + subprocess `libmeilisearch.so` |
+| `Katselin.fi` | `cursor/win11-julkaisu-patchit-812c` | #16 valkoinen teema + logo + etusivut |
 | `adblock-Katselin` | ei muutoksia aluksi | Käytetään sellaisenaan path-riippuvuutena |
 
 Huomioita:
@@ -109,19 +119,20 @@ Huomioita:
 ```mermaid
 flowchart TB
     subgraph Kotlin["Kotlin UI (servoapp)"]
-        MA[MainActivity.kt<br/>omnibox + alapalkki: ESTOLASKURI<br/>yläpalkki: valikko → Lokikirja]
+        MA[MainActivity.kt<br/>omnibox + alapalkki: ESTO + Välilehdet<br/>⋮ → Lokikirja / Asetukset]
         SA[SettingsActivity.kt<br/>evästevalinnat, kokeelliset]
         KA[KotisatamaAssets.java<br/>asset-extract + env-muuttujat]
-        WG[Hakuwidget vaihe 4]
+        WG[SearchWidgetProvider<br/>uusi tyhjä välilehti]
+        DL[KotisatamaUi.enqueueDownload]
     end
 
     subgraph JNI["JNI-kerros"]
-        J[egl/android/kotisatama.rs<br/>search, estotilasto, consent-asetus]
+        J[egl/android<br/>search, stats, tabs, OpenExternalResource]
     end
 
     subgraph ServoShell["ports/servoshell (EGL Android)"]
-        EAPP[egl/app.rs<br/>UserContentManager-kytkennät]
-        RAS[running_app_state.rs<br/>load_web_resource / request_navigation]
+        EAPP[egl/app.rs<br/>UserContentManager + tabs API]
+        RAS[running_app_state.rs<br/>load_web_resource / request_navigation / LRU]
         KOT[kotisatama.rs<br/>should_block / search / themes]
     end
 
@@ -135,9 +146,12 @@ flowchart TB
         AB[adblock-Katselin<br/>engine + filters.txt]
         CO[Katselin-Consent-O-Matic<br/>bundlattu content.js + rules]
         MS[Katselin-haku<br/>subprocess libmeilisearch.so + HTTP]
+        FI[Katselin.fi<br/>site #16]
     end
 
     MA --> J --> RAS
+    WG --> MA
+    DL --> MA
     KA --> ServoShell
     RAS --> CB --> AB
     RAS --> WL
@@ -152,10 +166,10 @@ flowchart TB
 
 ### Vaihe 0 – Haara ja pikakorjaukset (testit #7, #10, #12, #3 väliaikainen)
 
-**Tila (3.8.2026):** tehty paikallisesti (ei commitia).
+**Tila (4.8.2026):** valmis paikallisesti (ei commitia / pushia vielä).
 
 1. **Sovelluksen nimi → Katselin** (#7, 🔴): ✅ `android/apk/.../values/strings.xml` + `values-sv`.
-2. **Sovelluskuvake** (#10): ⏳ auki — musta tausta vaatii uuden assetin (`mipmap/kotisatama.webp` olemassa).
+2. **Sovelluskuvake** (#10): ✅ punainen K mustalla taustalla — `mipmap/kotisatama.png` (korvasi `kotisatama.webp`); manifest `@mipmap/kotisatama` ennallaan. Lähde: Docs Logo 1 / jaettu brändi Katselin.fi:n kanssa.
 3. **Whitelist-lisäykset** (#12): ✅ suljettu lista + sync `index-data/cache/whitelist.json` (Servo-kirja/Kirja host, kirjapino.fi, finlandiakirja.fi).
 4. **Google pois whitelistiltä** (#3): ✅ `google.com` + `gemini.google.com` poistettu (maps/translate pidetty).
 
@@ -173,26 +187,21 @@ flowchart TB
 
 **Hyväksymiskriteerit (vaihe 1):** logcat näyttää `Active`; Cover Your Tracks: *Blocking tracking ads? Yes*, *Blocking invisible trackers? Yes*; alapalkissa laskuri joka kasvaa estoista; Lokikirja avautuu valikosta; yksikkötestit vihreät.
 
-### Vaihe 2 – Evästeautomaatti Consent-O-Matic (#14, 💡)
+### Vaihe 2 – Evästeautomaatti Consent-O-Matic (#14, 💡) — **toteutettu 4.8.2026**
 
 **Tavoite:** pakollisten evästeiden automaattinen hyväksyntä, oletuksena päällä.
 
-1. **Forkkiin (`Katselin-Consent-O-Matic`, haara `katselin-bundle`)** uusi build-kohde, esim. `npm run build-katselin`:
-   - Webpack-entry, joka bundleaa `ConsentEngine.js`-puun yhdeksi itsenäiseksi tiedostoksi (ei `background.js`/`popup.js`).
-   - **Säännöt bundlataan build-aikana**: `rules-list.json` + ~204 kpl `rules/*.json` sulautetaan yhdeksi JSON:ksi bundleen → ei GitHub-hakua ajonaikaisesti (offline-ensimmäisyys + Satama-filosofia).
-   - **Shimat**: `GDPRConfig` korvautuu kovakoodatulla/embedderin antamalla konfiguraatiolla (oletus A/B/D/E/F/X = `false` → "Hyväksy pakolliset"); `chrome.runtime`-viestintä no-opiksi tai embedder-callbackiin; `GetTabUrl` iframe-tapauksessa injektorilta.
-2. **Kotisatama-kytkentä** (injektiopiste varmistettu v2):
-   - `egl/app.rs:356` luo jo `UserContentManager`:in (`egl/app.rs:20` import) → rekisteröi bundle heti sen jälkeen, ennen `RunningAppState::new`:ää (rivi 357).
-   - **Patch-muoto AGENT.md:n mukaan:** upstream-tiedostoon vain yksi feature-flagin taakse käärity kutsu – `#[cfg(all(feature = "kotisatama", target_os = "android"))]`-blokki (mallia `egl/app.rs:313` ja `:332`) joka kutsuu `crate::kotisatama::register_consent_script(&user_content_manager)`; varsinainen logiikka (env-luku, tiedoston lataus, `UserScript::new(source, None)` → `add_script`, tyyppi `components/shared/embedder/user_contents.rs:103`) elää `ports/servoshell/kotisatama.rs`:ssä. Blokki merkitään `KOTISATAMA-PATCH`-kommentilla (suomi — 中文) + `Revisit:`-rivi.
-   - Lähde: luetaan `KOTISATAMA_CONSENT_SCRIPT`-env:n osoittamasta tiedostosta (KotisatamaAssets purkaa APK-assetin), `include_str!` varmuuden vuoksi varalla. Mallia voi peilata desktopin `desktop/app.rs:115–124` -kytkennöistä.
-   - Injektio tapahtuu `<head>`-sidosvaiheessa ≈ `document_start` (`components/script/dom/userscripts.rs`) – sama ajoitus kuin laajennoksen manifestissa.
-   - Paketointi: bundle APK-assetteihin (`copyKotisatamaAssets`), purku `extractAssetTree`-polkuun (korvaa aina → päivitykset toimivat, ks. vaiheen 1 asset-huomio).
-3. **Asetukset** (testiraportin mukaisesti "asetuksiin valinta, oletuksena Hyväksy pakolliset"):
-   - `SettingsActivity.kt`: uusi valinta *Evästeiden automaattikäsittely*: **Hyväksy pakolliset (oletus)** / Hyväksy kaikki / Pois käytöstä. Säilytys SharedPreferencesiin (malli: `experimental`-switch, avain esim. `consent_mode`).
-   - Asetusputki: `MainActivity` lukei prefenssin → `Os.setenv("KOTISATAMA_CONSENT_MODE", ...)` ennen Servo-initiä (sama ketju kuin muille `KOTISATAMA_*`-muuttujille `KotisatamaAssets.prepare`:ssä) → `egl/app.rs` rekisteröi skriptin vain jos tila ei ole "pois", ja konsenttivalinnat annetaan bundlelle init-parametrina.
-4. **Testit**: yle.fi, hs.fi, is.fi, terveyskirjasto (rules-valmiudet olemassa) + sivusto, jolla ei sääntöä (ei saa hajota sivua).
+**Toteutus:**
 
-**Hyväksymiskriteerit (vaihe 2):** yle.fi:n ja hs.fi:n evästepanneri käsitellään automaattisesti pakollisilla; asetusvalinta vaikuttaa uudelleenkäynnistyksessä; sivu ilman CMP-sääntöä toimii normaalisti; ei uusia virheitä logcatissa.
+1. **Forkki (`Katselin-Consent-O-Matic`, haara `katselin-bundle`)** — `npm run build-katselin`:
+   - Entry `Extension/katselinEntry.js` + shim `katselinChromeShim.js` + `scripts/merge-rules.js` (204 CMP-avainta).
+   - Output: `dist/consent-katselin.js` (ei background/popup/editor; ei remote-fetch).
+   - Mode: `window.__KATSELIN_CONSENT_MODE__` = `required`|`all`.
+2. **Kotisatama:** `register_consent_script` in `ports/servoshell/kotisatama.rs`; kutsu `egl/app.rs` (`#[cfg(all(feature = "kotisatama", target_os = "android"))]`).
+3. **APK:** `copyKotisatamaAssets` + `KotisatamaAssets` env (`KOTISATAMA_CONSENT_*`) + `SettingsActivity` radio (`consent_mode`).
+4. **Testit (manuaalinen):** yle.fi / hs.fi banneri; sivu ilman sääntöä; `off` + restart → ei injektiota. Logcat: `Kotisatama consent: script registered`.
+
+**Hyväksymiskriteerit (vaihe 2):** ✅ koodi + asset-putki + WSL-build + emulaattori: logcat `Kotisatama consent: script registered (mode=required, …/consent-o-matic.js)` (4.8.2026). Manuaalinen banneritesti (yle.fi) suositeltava.
 
 ### Vaihe 3 – Meilisearch Androidille (`Katselin-haku`, kokonaisarvion vaatimus)
 https://github.com/Mikko-Huuskonen-Pro/Katselin-haku/Docs
@@ -216,26 +225,61 @@ Vaiheistus forkissa — **valmis ydin:**
 
 **Hyväksymiskriteerit (vaihe 3):** ✅ PoC + M1–M3 + emulaattori spawn/health/indeksi. M4 dump-CDN ei blokkaa.
 
-### Vaihe 4 – Satama ja käyttökokemus (#3, #4, #6, #11, #13, #15)
+### Vaihe 4 – Satama ja käyttökokemus (#3, #4, #6, #11, #13, #15) — **A + UI-viimeistely 4.8.2026**
 
-1. **#6 Satama/Telakka**:
-   - Nopea korjaus (hook-piste varmistettu v2): **käyttäjän omat Satama-lisäykset näkymään haussa** – `append_whitelist_documents` (`search/src/lib.rs:339`) käyttää nyt vain `curated_document()`-kuratoitua listaa; laajenna se kattamaan `UserWhitelist::domain_hosts()` (`whitelist/src/user.rs:53`). Sama laajennus Meilisearch-seedaukseen (jos/kun vaihe 3 etenee).
-   - Telakka-jatkokehitys (raportin ehdotuksen mukaisesti): Satama = suosikkilista, Meilisearch indeksoi käyttäjän omat kohteet, käyttäjä voi lisätä omia hakukohteita → eriytä omaksi suunnitelmaksi vaiheen 4 jälkeen.
-2. **#6 Satama-portin avautuminen Qwantiin**: kyseessä on **Avomeri-gatewayn** (`servo:avomeri` → ulkoinen haku, oletus Qwant) suunniteltu käytös, ei bugi sinänsä. Päätettäväksi: säilyykö vai uudistetaanko UX (esim. selkeämpi välisivu "Poistut Satamasta").
-3. **#3 Google-kierontien varsinainen ratkaisu**: whitelist-poiston (vaihe 0) lisäksi tutkitaan `google.com/url?...`-redirectien purku tai Googlen käsittely haun kautta. Dokumentoidaan havainto: ChatGPT-linkit menevät osoitepalkkipolun kautta (valvonta toimii), Google ei.
-4. **#4 Emojit hakutuloksissa** (lähde paikallistettu v2): kuvakkeet tulevat `resources/resource_protocol/haku-icons.js`:stä (`CATEGORY_EMOJIS`-taulukko + `emojiSpan()`; `haku.html:137–138` kutsuu `HakuIcons.typeDot()` / `categoryIcon()`). Androidilla väriemoji-fonttia ei ole font-pinossa → merkit näkyvät rikkinäisinä. Korjaus: korvaa emoji-palat **inline-SVG-kuvakkeilla** `haku-icons.js`:ssä (luotettava kaikkialla, ei fonttiriippuvuutta). Vaihtoehto: Noto Color Emoji -fontin paketointi APK:hon + fontconfig-rekisteröinti – painavampi, pidä varalla.
-5. **#13 Välilehtien hallinta (max 20)** (hook-piste varmistettu v2): servoshellin webview-rekisteri on `running_app_state.rs`:ssä – uusi webview lisätään riveillä 81–82 (`creation_order.push(id)` + `webviews.insert(id, webview)`) ja sulkulogiiikka on riveillä 88–92. Toteutus: ennen lisäystä, jos `creation_order.len() >= 20`, sulje vanhin (`creation_order.first()`) samalla sulkupolulla. Varmista, että suljettava ei ole aktiivinen webview ja että UI (tab-rivi) päivittyy. Testi: avaa 21 välilehteä → vanhin sulkeutuu automaattisesti, tila pysyy konsistenttina.
-6. **#11 Hakuwidget**: Android AppWidget (`AppWidgetProvider` + XML), avaa `MainActivity`-haun. Itsenäinen Kotlin-työ.
-7. **#15 Whitelist jatkuvuus**: prosessi pysyy – lisäykset whitelist-lähteeseen, sync build-putkessa.
+**Toteutettu (vaihtoehto A):**
 
-**Hyväksymiskriteerit (vaihe 4):** oma Satama-lisäys löytyy hausta heti lisäyksen jälkeen; hakutulosten kategoria-ikonit näkyvät laitteella oikein; 21. välilehti sulkee vanhimman ilman kaatumista; widget avaa haun työpöydältä.
+1. **#6 Omat Satama-lisäykset hakuun** ✅ — `append_whitelist_documents` + `user_entries()`; `reload_search_index` add/remove jälkeen; unit-testit ok.
+2. **#4 Emoji → SVG** ✅ — `haku-icons.js` inline-SVG (`currentColor`); `auth` lisätty; `typeDot` CSS; emulaattori OK.
+3. **#13 Max 20 välilehteä** ✅ — `WebViewCollection.access_order` + LRU-evict `add_webview`:ssä; aktiivista ei suljeta.
+4. **#11 Hakuwidget** ✅ — `SearchWidgetProvider` + `EXTRA_FOCUS_SEARCH` / `EXTRA_OPEN_BLANK`.
+
+**Android-välilehti-UI (4.8.2026, tarve #13-testaukseen):**
+
+- Alapalkista poistettu Asetukset + Historia (ovat ⋮-valikossa); tilalle **Välilehdet** (lukumäärä + dialogi: lista, uusi, sulje, vaihto).
+- Leveällä näytöllä välilehtinappi yläpalkissa.
+- JNI: `listWebViews` / `newWebView` / `activateWebView` / `closeWebView` (`egl/android/mod.rs` + `Servo`/`ServoView`/`JNIServo`).
+- Rust: `list_webviews_json`, `new_webview_blank`, `activate_webview_index`, `close_webview_index` (`egl/app.rs`).
+
+**Widget-korjaukset (käyttäjäpalaute 4.8.2026):**
+
+1. Widget → aina **uusi tyhjä välilehti**, kun sovellus on jo auki (`onNewIntent` → `newWebView`); kylmäkäynnistys: `about:blank` ensimmäiselle välilehdelle (`initialUri`).
+2. Omnibox ei näytä `about:blank`-tekstiä tyhjällä sivulla (`omniboxDisplayUrl`); fokus + `selectAll` widgetistä.
+
+**Muisti / emulaattori:** jokainen välilehti on täysi Servo-webview; piilotetut eivät vapauta muistia. Emulaattorilla ~5 välilehteä riittää hidastamaan. **Max-rajaa / throttlausta ei vielä laskettu** — päätetään livetestien jälkeen oikealla raudalla.
+
+**Jätetty pois (päätökset / rajaus):** Avomeri→Qwant UX-muutos; Google-redirect-purku; Telakka-jatkosuunnitelma; #15 whitelist-prosessi (jatkuva).
+
+**Hyväksymiskriteerit (vaihe 4):** koodi valmis; manuaalinen emulaattorivarmistus: haku + ikonit + widget (uusi välilehti + tyhjä omnibox) + välilehti-dialogi OK.
+
+### Vaihe 4B – Android 0.1 testit osa 2 + #16 — **toteutettu 4.8.2026**
+
+Lähde: [Testit/Android 0.1 testit osa 2.md](Testit/Android%200.1%20testit%20osa%202.md).
+
+1. **Ladattavat tiedostot (PDF, ZIP, DOCX…)** ✅  
+   - Juurisyy: Servo yritti renderöidä ei-HTML MIME:t HTML:nä (`handle_page_headers_available`).  
+   - Korjaus: `Content-Disposition: attachment` tai `application/*` (ei xhtml/xml) → `AbortLoadUrl` + `EmbedderMsg::OpenExternalResource` → JNI `onOpenExternalResource` → Android `DownloadManager` (`KotisatamaUi.enqueueDownload`).  
+   - Upstream-patchit merkitty `KOTISATAMA-PATCH` + Revisit (`script_thread.rs`, `embedder`, `servo`, `webview_delegate`).  
+   - Livetest laitteella vielä avoin.
+
+2. **Äänenvoimakkuusnäppäimet** ✅  
+   - Juurisyy: `ServoView.onKeyDown/Up` nielaisi kaikki näppäimet paitsi Back.  
+   - Korjaus: `KEYCODE_VOLUME_UP/DOWN/MUTE` palauttavat `false` → järjestelmän volume-overlay.  
+   - Emulaattori: `dumpsys audio` näytti `adjustSuggestedStreamVolume`; overlay livetestissä.
+
+3. **#16 Katselin.fi** ✅ (repo `Katselin.fi`, haara `cursor/win11-julkaisu-patchit-812c`)  
+   - Valkoinen / light-teema (`style.css` CSS-muuttujat; `color-scheme: light` HTML:issä).  
+   - Uusi jaettu logo: punainen K mustalla (`assets/logo.png`; brand-mark / favicon / hero).  
+   - FI/SV-etusivut: paikallinen haku, seurannanesto, evästeautomaatti, lokikirja/palaute, sideload/lataus-CTA.
+
+**Huom (osa 2.md, ei tässä kierroksessa):** “Kotisatama-aloitussivu” ja “Avomeri-vaihtoehto hakutuloksissa” — merkitty myöhemmäksi; älä sekoita final polish -scopeen.
 
 ### Vaihe 5 – Varmistus ja julkaisuvalmius
 
-1. **Testit 0.2**: kaikki 16 kohtaa uudelleen + tämän suunnitelman uudet osat (estolaskuri, consent-asetus, Meilisearch-subprocess).
+1. **Testit 0.2**: kaikki 16 kohtaa uudelleen + uudet osat (estolaskuri, consent, Meilisearch, välilehdet, widget, lataukset, volume).
 2. **Cover Your Tracks** laitteella ja emulatorilla – tavoite Yes/Yes.
 3. Emulaattori **x86_64** + fyysinen laite **arm64** (kaksi APK-varianttia, ks. README).
-4. Sideload-paketti + asennusohje. **#16 Katselin.fi**-sivuston muutokset (logo, Varustamo-maininnat, seurannanesto esille, sideload-ohjeet) on erillinen web-työ – linkitetään, ei toteuteta tässä haarassa.
+4. Sideload-paketti + asennusohje; Katselin.fi-latauslinkit / DNS kun sisältö valmis.
 5. **AGENT.md:n PR-checklist ennen mergeä mainiin:**
    - `cargo build` toimii ilman `--features kotisatama` (upstream ei rikkoudu)
    - `cargo build --features kotisatama` toimii
@@ -243,8 +287,9 @@ Vaiheistus forkissa — **valmis ydin:**
    - Whitelist-/haku-/estologiikka `components/kotisatama/`-crateissa, hookit `ports/servoshell/`:ssä
    - `./mach build --release` toimii (desktop)
    - Uudet tiedostot sallituissa paikoissa (`components/kotisatama/`, `ports/servoshell/`, `Katselin/android/apk/`)
+6. **Commitit / push** across Kotisatama, Katselin, Katselin.fi, Consent-O-Matic (käyttäjän pyynnöstä).
 
-**Hyväksymiskriteerit (vaihe 5):** Testit 0.2 -raportti täytetty (kaikki 16 kohtaa + uudet ominaisuudet); Cover Your Tracks Yes/Yes molemmilla APK-varianteilla; `build-android.sh` ajaa yksikkötestit vihreänä; APK asentuu puhtaalle laitteelle ja kaikki KOTISATAMA_*-polut ratkeavat ensikäynnistyksellä.
+**Hyväksymiskriteerit (vaihe 5):** Testit 0.2 -raportti täytetty; Cover Your Tracks Yes/Yes molemmilla APK-varianteilla; `build-android.sh` ajaa yksikkötestit vihreänä; APK asentuu puhtaalle laitteelle; lataus + volume OK laitteella; välilehtien muistikäyttäytyminen dokumentoitu.
 
 ---
 
@@ -254,21 +299,23 @@ Vaiheistus forkissa — **valmis ydin:**
 |---|---|---|---|---|
 | 1 | Huijausviestin blokkaus | ✅ | Regressiona testattava 0.2-kierroksella | 5 |
 | 2 | Linkkien blokkaus | ✅ | Regressiona | 5 |
-| 3 | Google kiertää Sataman | 🟡 | Google pois whitelistiltä (0); redirect-purku myöhemmin | 0 + 4 |
-| 4 | Emojit hakutuloksissa | 🟡 | SVG-ikonit `haku.html`:ään | 4 |
+| 3 | Google kiertää Sataman | 🟡 | Google pois whitelistiltä ✅; redirect-purku myöhemmin | 0 + myöhem. |
+| 4 | Emojit hakutuloksissa | ✅ | SVG-ikonit `haku-icons.js` (4.8.2026) | 4 |
 | 5 | Oikotie.fi | ✅ | Ei toimenpiteitä | – |
-| 6 | Satama / Telakka + portti → Qwant | 🟡 | Omat kohteet hakuun; Telakka-suunnitelma; Avomeri-UX-päätös | 4 |
-| 7 | Sovelluksen nimi | 🔴 | `app_name` → Katselin (fi+sv) | 0 |
-| 8 | Cover Your Tracks | 🔴 | filters.txt include_str + env-ohitus; lista kattavaksi; estolaskuri-UI; Lokikirja valikkoon | 1 |
+| 6 | Satama / Telakka + portti → Qwant | 🟡 | Omat kohteet hakuun ✅; Telakka myöhemmin; Avomeri UX ei muuteta | 4 |
+| 7 | Sovelluksen nimi | ✅ | `app_name` → Katselin (fi+sv) | 0 |
+| 8 | Cover Your Tracks | 🟡 | Active + lista + estolaskuri ✅; livetesti Yes/Yes avoin | 1 + 5 |
 | 9 | Yle Areena | ✅ | Ei korjata (raportin mukaan) | – |
-| 10 | Sovelluskuvake | 🟡 | Musta tausta | 0 |
-| 11 | Hakuwidget | 💡 | AppWidgetProvider | 4 |
-| 12 | Whitelist-lisäykset | 💡 | 4 kohdetta whitelistiin | 0 |
-| 13 | Välilehdet max 20 | 💡 | LRU-sulku Rust-puolella | 4 |
-| 14 | Evästeiden hyväksyntä | 💡 | Consent-O-Matic bundle + EGL-kytkennät + asetus (oletus: pakolliset) | 2 |
-| 15 | Whitelist jatkuvuus | 💡 | Prosessi | 4 |
-| 16 | Katselin.fi | 💡 | Erillinen web-työ (ei tässä haarassa) | ulkop. |
+| 10 | Sovelluskuvake | ✅ | Punainen K mustalla (`mipmap/kotisatama.png`, 4.8.2026) | 0 |
+| 11 | Hakuwidget | ✅ | Uusi välilehti + tyhjä omnibox (4.8.2026) | 4 |
+| 12 | Whitelist-lisäykset | ✅ | 4 kohdetta whitelistiin | 0 |
+| 13 | Välilehdet max 20 | ✅ | LRU + Android-välilehti-UI (4.8.2026); max/throttling livetestin jälkeen | 4 |
+| 14 | Evästeiden hyväksyntä | ✅ | Consent-O-Matic bundle + EGL + asetus; banneritesti suositeltava | 2 |
+| 15 | Whitelist jatkuvuus | 💡 | Prosessi | myöhem. |
+| 16 | Katselin.fi | ✅ | Valkoinen teema + uusi logo + etusivut FI/SV (4.8.2026) | 4B |
 | – | Meilisearch Androidille | ✅ | subprocess + `libmeilisearch.so`; live PASS 3.8.2026; M4 dump valinnainen | 3 |
+| – | Lataukset (PDF/ZIP/…) | ✅ | DownloadManager-handoff (koodi); livetesti avoin | 4B |
+| – | Volume-näppäimet | ✅ | Passthrough; livetesti overlay | 4B |
 
 ---
 
@@ -282,6 +329,8 @@ Vaiheistus forkissa — **valmis ydin:**
 | Suodatinlistan koko / muistinkäyttö laitteella | Hitaus | Serialisoitu engine; profilointi arm64-laitteella |
 | `path`-riippuvuus `adblock-Katselin` | Build hajoaa jos asettelu muuttuu | Dokumentoitu; CI:ssä git-pinni |
 | Kaksi APK-varianttia (x86_64/arm64) | Testaustyö tupla | Testit 0.2 -checklist molemmille |
+| Useita välilehtiä (Servo webview per tab) | Emulaattori / heikko laite kaatuu | Livetest arm64; mahdollinen max 5–8 + `set_throttled` myöhemmin |
+| Download-patch `components/script/` | Upstream-merge-konflikti | `KOTISATAMA-PATCH` + Revisit kun Servolla download-API |
 
 ## 8. Avoimet päätökset (tarvitaan ennen vaiheiden loppuunviemistä)
 
@@ -305,8 +354,8 @@ Tämän haaran muutokset on arvioitu `AGENT.md`:n sääntöjä vasten (1.8.2026)
 | AGENT.md-sääntö | Miten suunnitelma noudattaa |
 |---|---|
 | Oma koodi `components/kotisatama/`-crateissa | Estolistan lataus-, palvelu- ja tilastomuutokset `content-blocking`-cratessa; Satama-haun laajennus `search`-cratessa; consent-skriptin latauslogiikka servoshellin `kotisatama.rs`:ssä |
-| Embedder-hook ensisijainen – ei `components/net/`, `components/script/`, `components/layout/` | Esto embedder-hookeissa (`load_web_resource`, `request_navigation`); consent käyttää valmista userscripts-mekanismia **muokkaamatta** `components/script/`iä; välilehtikapin hook servoshellissä |
-| Upstream-tiedostoihin vain minimaaliset, merkityt patchit | `egl/app.rs` (1 feature-flagattu kutsu), `running_app_state.rs` (20-kappi), `MainActivity.kt`/`SettingsActivity.kt`/`strings.xml` (UI-patchit) – kaikki `KOTISATAMA-PATCH`-kommentein |
+| Embedder-hook ensisijainen – ei `components/net/`, `components/script/`, `components/layout/` | Esto embedder-hookeissa (`load_web_resource`, `request_navigation`); consent käyttää userscripts-mekanismia; välilehtikapin hook servoshellissä. **Poikkeus (4.8.):** lataustunnistus `script_thread.rs::handle_page_headers_available` — response-headereita ei näe pelkästään embedderissä; merkitty `KOTISATAMA-PATCH` + Revisit |
+| Upstream-tiedostoihin vain minimaaliset, merkityt patchit | `egl/app.rs`, `running_app_state.rs`, `script_thread.rs` (download), `embedder`/`servo`/`webview_delegate` (`OpenExternalResource`), `MainActivity.kt`/`SettingsActivity.kt`/`strings.xml` — kaikki `KOTISATAMA-PATCH`-kommentein (suomi — 中文) |
 | Kommenttimuoto: suomi — 中文 | Pakote kaikille uusille/muokatuille kommenteille; vanhat kommentit päivitetään samaan muotoon tiedostoa muokatessa |
 | Feature flag (`kotisatama`) upstream-hookuissa | Consent-rekisteröinti `#[cfg(all(feature = "kotisatama", target_os = "android"))]`-blokissa (mallia `egl/app.rs:313/332`) |
 | `Cargo.lock`: synkronoituu mergessä | Ei uusia workspace-crateja Kotisatama-repoon tässä suunnitelmassa (consent = JS-asset, meilisearch = erillinen fork-repo) |
@@ -340,18 +389,24 @@ Tiedostoluokat ja riskit: haaran suurimmat upstream-tiedostopatchit ovat `egl/ap
 | Init-ketju (varmistettu) | `ports/servoshell/running_app_state.rs:255` → `ports/servoshell/kotisatama.rs:110–112` |
 | Sieppauspiste | `ports/servoshell/running_app_state.rs` (`load_web_resource`) |
 | Estopäätös + wrapperit UI:lle | `ports/servoshell/kotisatama.rs` (`should_block_web_resource`:145, `blocked_count_on_page`:190, `content_blocking_active`:195) |
-| Välilehtirekisteri (20-kapin hook) | `ports/servoshell/running_app_state.rs:81–92` |
+| Välilehtirekisteri (20-kapin hook) | `ports/servoshell/running_app_state.rs` (`MAX_WEBVIEWS`, `access_order`, `ids_to_evict`) |
+| Välilehti-JNI + UI | `egl/android/mod.rs` (`listWebViews`…); `egl/app.rs` (`list_webviews_json`…); `MainActivity.kt` (`TabsDialog`); `servoview` `Servo`/`ServoView`/`JNIServo` |
+| Hakuwidget | `SearchWidgetProvider.kt`, `res/layout/search_widget.xml`, `res/xml/search_widget_info.xml` |
+| Lataus-handoff (upstream + Android) | `components/script/script_thread.rs` (`OpenExternalResource`); `embedder`/`servo`/`webview_delegate`; `egl/android/mod.rs` (`onOpenExternalResource`); `KotisatamaUi.enqueueDownload` |
+| Volume-näppäimet | `servoview/.../ServoView.java` (`KEYCODE_VOLUME_*` → `false`) |
+| Sovelluskuvake (#10) | `android/apk/servoapp/src/main/res/mipmap/kotisatama.png` |
+| Katselin.fi (#16) | `../Katselin.fi/style.css`, `index.html`, `fi/index.html`, `sv/index.html`, `assets/logo.png` |
 | Userskripti-mekanismi | `components/servo/user_content_manager.rs`, tyyppi `components/shared/embedder/user_contents.rs:103`, kytkentämalli `ports/servoshell/desktop/app.rs:115–124` |
-| EGL-init (consent-kytkentä tänne) | `ports/servoshell/egl/app.rs:356` (UserContentManager luodaan) |
-| Android JNI (uudet getterit tänne) | `ports/servoshell/egl/android/kotisatama.rs` (nyt: search, submitReport, shouldShowReport) |
+| EGL-init (consent-kytkentä tänne) | `ports/servoshell/egl/app.rs` (UserContentManager + `register_consent_script`) |
+| Android JNI (search/report/stats/tabs/download) | `ports/servoshell/egl/android/mod.rs` + `egl/android/kotisatama.rs` |
 | Asset-paketointi | `Katselin/android/apk/servoapp/build.gradle.kts` (`copyKotisatamaAssets`) |
 | Asset-purku + env (huom: ei korvaa olemassa olevaa) | `Katselin/android/apk/.../KotisatamaAssets.java` |
-| UI (alapalkki; estolaskuri + overflow) | `Katselin/android/apk/.../MainActivity.kt`, `KotisatamaUi.java` |
+| UI (alapalkki; estolaskuri + välilehdet + overflow) | `Katselin/android/apk/.../MainActivity.kt`, `KotisatamaUi.java` |
 | Asetukset (SharedPreferences-malli) | `Katselin/android/apk/.../SettingsActivity.kt` |
-| Haku + varahaku (Satama-laajennus :339) | `components/kotisatama/search/src/lib.rs` (`SearchClient`, `seed_search`:283) |
-| Käyttäjän whitelist-overlay | `components/kotisatama/whitelist/src/user.rs` (`domain_hosts`:53, `user_whitelist_path`:93) |
-| Emoji-kuvakkeet (korjattava #4) | `resources/resource_protocol/haku-icons.js` (`CATEGORY_EMOJIS`, `emojiSpan`) |
-| Meilisearch-fetch (korvautuu NDK-variantilla) | `Katselin/android/` / `scripts/fetch-meilisearch.sh` (tai NDK-kopio jniLibs:iin) |
+| Haku + varahaku (Satama-laajennus) | `components/kotisatama/search/src/lib.rs` (`SearchClient`, `seed_search`, `user_entries`) |
+| Käyttäjän whitelist-overlay | `components/kotisatama/whitelist/src/user.rs` (`domain_hosts`, `user_whitelist_path`) |
+| Emoji-kuvakkeet (#4) | `resources/resource_protocol/haku-icons.js` (inline SVG) |
+| Meilisearch-fetch / NDK | `Katselin/android/` / `scripts/fetch-meilisearch.sh` + jniLibs |
 | Build-putki | `scripts/build-android.sh` |
 | Consent-moottori | `Katselin-Consent-O-Matic/Extension/ConsentEngine.js`, `GDPRConfig.js` |
 | Meilisearch-forkki | `Katselin-haku` (`crates/milli`, `heed`-riippuvuus `crates/milli/Cargo.toml`) |

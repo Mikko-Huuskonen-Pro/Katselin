@@ -16,6 +16,8 @@
   <string name="blocked_stats_inactive">Skydd: av</string>
   <string name="open_in_app">Öppna i app</string>
   <string name="open_in_app_none">Ingen app hittades för den här sidan.</string>
+  <string name="download_started">Nedladdning startad.</string>
+  <string name="download_failed">Det gick inte att starta nedladdningen.</string>
   <string name="refresh">Uppdatera</string>
   <string name="cancel">Avbryt</string>
 
@@ -23,6 +25,16 @@
   <string name="settings_title">Inställningar</string>
   <string name="settings_experimental_title">Experimentella funktioner</string>
   <string name="settings_experimental_summary">Aktivera experimentella funktioner för webbplattformen</string>
+  <string name="settings_consent_title">Automatisk cookiehantering</string>
+  <string name="settings_consent_summary">Godkänner cookie-banner automatiskt. Ändringen kräver omstart av appen.</string>
+  <string name="settings_consent_required">Godkänn endast nödvändiga</string>
+  <string name="settings_consent_all">Godkänn alla</string>
+  <string name="settings_consent_off">Inaktiverad</string>
+  <string name="search_widget_description">Sök i hamnen</string>
+  <string name="tabs_title">Flikar</string>
+  <string name="tabs_new">Ny flik</string>
+  <string name="tabs_close">Stäng</string>
+  <string name="tabs_empty_title">Tom sida</string>
 
   <!-- Historik -->
   <string name="history_title">Historik</string>

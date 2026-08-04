@@ -133,6 +133,38 @@ public class Servo {
         runCallback.inGLThread(() -> jni.doFrame());
     }
 
+    // KOTISATAMA-PATCH: Android-välilehdet — Android标签页
+    public String listWebViews() {
+        final java.util.concurrent.atomic.AtomicReference<String> result =
+                new java.util.concurrent.atomic.AtomicReference<>("[]");
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        runCallback.inGLThread(() -> {
+            try {
+                result.set(jni.listWebViews());
+            } finally {
+                done.countDown();
+            }
+        });
+        try {
+            done.await(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return result.get();
+    }
+
+    public void newWebView() {
+        runCallback.inGLThread(() -> jni.newWebView());
+    }
+
+    public void activateWebView(int index) {
+        runCallback.inGLThread(() -> jni.activateWebView(index));
+    }
+
+    public void closeWebView(int index) {
+        runCallback.inGLThread(() -> jni.closeWebView(index));
+    }
+
     public String kotisatamaSearch(String query) {
         return jni.kotisatamaSearch(query);
     }
@@ -162,6 +194,8 @@ public class Servo {
         void onUrlChanged(String url);
 
         void onHistoryChanged(boolean canGoBack, boolean canGoForward);
+
+        void onOpenExternalResource(String url, String mimeType, String filename);
 
         void onRedrawing(boolean redrawing);
 
@@ -226,6 +260,10 @@ public class Servo {
 
         public void onHistoryChanged(boolean canGoBack, boolean canGoForward) {
             runCallback.inUIThread(() -> client.onHistoryChanged(canGoBack, canGoForward));
+        }
+
+        public void onOpenExternalResource(String url, String mimeType, String filename) {
+            runCallback.inUIThread(() -> client.onOpenExternalResource(url, mimeType, filename));
         }
 
         public void onRedrawing(boolean redrawing) {

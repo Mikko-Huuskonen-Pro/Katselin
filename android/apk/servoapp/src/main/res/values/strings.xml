@@ -17,6 +17,8 @@
   <string name="blocked_stats_inactive">Suojaus: pois</string>
   <string name="open_in_app">Avaa sovelluksessa</string>
   <string name="open_in_app_none">Tälle sivulle ei löytynyt sovellusta.</string>
+  <string name="download_started">Lataus aloitettu.</string>
+  <string name="download_failed">Latauksen käynnistys epäonnistui.</string>
   <string name="refresh">Päivitä</string>
   <string name="cancel">Peruuta</string>
 
@@ -24,6 +26,16 @@
   <string name="settings_title">Asetukset</string>
   <string name="settings_experimental_title">Kokeelliset ominaisuudet</string>
   <string name="settings_experimental_summary">Ota käyttöön kokeelliset web-alustan ominaisuudet</string>
+  <string name="settings_consent_title">Evästeiden automaattikäsittely</string>
+  <string name="settings_consent_summary">Hyväksyy evästebannerit automaattisesti. Muutos vaatii sovelluksen uudelleenkäynnistyksen.</string>
+  <string name="settings_consent_required">Hyväksy vain pakolliset</string>
+  <string name="settings_consent_all">Hyväksy kaikki</string>
+  <string name="settings_consent_off">Pois käytöstä</string>
+  <string name="search_widget_description">Hae satamasta</string>
+  <string name="tabs_title">Välilehdet</string>
+  <string name="tabs_new">Uusi välilehti</string>
+  <string name="tabs_close">Sulje</string>
+  <string name="tabs_empty_title">Tyhjä sivu</string>
 
   <!-- Historia -->
   <string name="history_title">Historia</string>
