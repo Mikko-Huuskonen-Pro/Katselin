@@ -1,0 +1,4 @@
+# Keep shell wrappers LF so WSL/mach can execute them
+android/apk/gradlew text eol=lf
+android/apk/gradlew.bat text eol=crlf
+*.sh text eol=lf
