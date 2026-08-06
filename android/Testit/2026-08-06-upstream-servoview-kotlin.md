@@ -40,7 +40,8 @@ Upstream `mach` lukee minSdk:n tiedostosta `support/android/apk/gradle/libs.vers
 
 | Kohde | Polku |
 |---|---|
-| **arm64 (puhelin)** | `android/Testit/releases/Katselin-0.4.0-arm64-20260806.apk` |
+| **arm64 (puhelin)** | `android/Testit/releases/Katselin-0.4.0-arm64-20260806.apk` (~176 MB) |
+| SHA256 | `0626018B68754A8209D1C955B8C2C8FAFAF6BE12005CFBA5DD44CEB0B3719103` |
 | Gradle-kopio | `Kotisatama/target/aarch64-linux-android/checked-release/servoapp.apk` |
 
 Asennus puhelimessa (USB-debug):

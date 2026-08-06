@@ -27,3 +27,4 @@ Thumbs.db
 **/*.log
 android/ui-dump.xml
 android/m23-build.log
+android/Testit/releases/*.apk
