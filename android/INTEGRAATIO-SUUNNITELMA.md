@@ -1,12 +1,14 @@
 # Katselin Android – Integraatiosuunnitelma
 
 **Päivämäärä:** 1.8.2026  
-**Päivitetty:** 4.8.2026 — Final polish: välilehti-UI, widget-korjaukset, #10 kuvake, #16 Katselin.fi, lataukset + volume (0.1 osa 2)  
-**Versio:** 2.11  
+**Päivitetty:** 6.8.2026 — Upstream Servo 0.5.0 + ServoView Kotlin -portti; arm64 livetest-APK  
+**Versio:** 2.12  
 **Haara:** Kotisatama `android-integraatio` (Rust) + Katselin-päärepo (APK/UI) + `Katselin-Consent-O-Matic` `katselin-bundle` + `Katselin.fi`  
 **Perustuu:** [Testit/Android 0.1 testit.md](Testit/Android%200.1%20testit.md), [Testit/Android 0.1 testit osa 2.md](Testit/Android%200.1%20testit%20osa%202.md), Kotisatama `AGENT.md`, `../docs/REPO-JAKO-SUUNNITELMA.md`
 
-> **v2.11:** Final polish ennen livetestausta. Välilehti-UI alapalkissa; widget → uusi välilehti + tyhjä omnibox; #10 punainen K mustalla taustalla; #16 Katselin.fi valkoinen teema + uusi logo; Android 0.1 osa 2: DownloadManager + volume-näppäimet. Seuraava: **vaihe 5** livetestaus (Testit 0.2, Cover Your Tracks, arm64).
+> **v2.12 (6.8.2026):** Kotisatama upstream-merge (`52ee5768ff6`, Servo 0.5.0). Katselin: `servoview` Java→Kotlin upstream-mallilla + Kotisatama-JNI (välilehdet, haku, estotilastot, lataukset). `android-sdk-min` version catalogiin (mach-build). Livetest-dokumentti: [Testit/2026-08-06-upstream-servoview-kotlin.md](Testit/2026-08-06-upstream-servoview-kotlin.md). APK: `Testit/releases/Katselin-0.4.0-arm64-20260806.apk`.
+
+> **v2.11:** Final polish ennen livetestausta.
 
 ---
 
@@ -390,10 +392,10 @@ Tiedostoluokat ja riskit: haaran suurimmat upstream-tiedostopatchit ovat `egl/ap
 | Sieppauspiste | `ports/servoshell/running_app_state.rs` (`load_web_resource`) |
 | Estopäätös + wrapperit UI:lle | `ports/servoshell/kotisatama.rs` (`should_block_web_resource`:145, `blocked_count_on_page`:190, `content_blocking_active`:195) |
 | Välilehtirekisteri (20-kapin hook) | `ports/servoshell/running_app_state.rs` (`MAX_WEBVIEWS`, `access_order`, `ids_to_evict`) |
-| Välilehti-JNI + UI | `egl/android/mod.rs` (`listWebViews`…); `egl/app.rs` (`list_webviews_json`…); `MainActivity.kt` (`TabsDialog`); `servoview` `Servo`/`ServoView`/`JNIServo` |
+| Välilehti-JNI + UI | `egl/android/mod.rs` (`listWebViews`…); `egl/app.rs`; `MainActivity.kt`; `servoview` `Servo.kt`/`ServoView.kt`/`JNIServo.kt` |
 | Hakuwidget | `SearchWidgetProvider.kt`, `res/layout/search_widget.xml`, `res/xml/search_widget_info.xml` |
 | Lataus-handoff (upstream + Android) | `components/script/script_thread.rs` (`OpenExternalResource`); `embedder`/`servo`/`webview_delegate`; `egl/android/mod.rs` (`onOpenExternalResource`); `KotisatamaUi.enqueueDownload` |
-| Volume-näppäimet | `servoview/.../ServoView.java` (`KEYCODE_VOLUME_*` → `false`) |
+| Volume-näppäimet | `servoview/.../ServoView.kt` (`KEYCODE_VOLUME_*` → passthrough) |
 | Sovelluskuvake (#10) | `android/apk/servoapp/src/main/res/mipmap/kotisatama.png` |
 | Katselin.fi (#16) | `../Katselin.fi/style.css`, `index.html`, `fi/index.html`, `sv/index.html`, `assets/logo.png` |
 | Userskripti-mekanismi | `components/servo/user_content_manager.rs`, tyyppi `components/shared/embedder/user_contents.rs:103`, kytkentämalli `ports/servoshell/desktop/app.rs:115–124` |

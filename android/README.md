@@ -93,8 +93,20 @@ APK-tulosteet:
 ```
 android/apk/servoapp/build/outputs/apk/arm64Release/servoapp-arm64Release.apk
 android/apk/servoapp/build/outputs/apk/x64Release/servoapp-x64Release.apk
-<engine>/target/<target>/checked-release/servoapp.apk   # kopio/symlink machista
+target/<arch>/checked-release/servoapp.apk   # engine-kopio (Kotisatama)
 ```
+
+### Livetest-APK (kopio puhelimeen)
+
+Valmiit testipaketit kopioidaan:
+
+```
+android/Testit/releases/Katselin-0.4.0-arm64-YYYYMMDD.apk
+```
+
+Dokumentaatio kierrokselle: `android/Testit/2026-08-06-upstream-servoview-kotlin.md`.
+
+**Fyysinen laite:** asenna arm64-APK (ei x64-emulaattori-versiota).
 
 ## Meilisearch
 
