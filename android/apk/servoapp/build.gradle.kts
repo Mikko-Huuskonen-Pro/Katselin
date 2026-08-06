@@ -149,9 +149,11 @@ val engineRoot = engineRoot()
 
 tasks.register<Copy>("copyKotisatamaAssets") {
     description = "Copy Kotisatama/Katselin config into APK assets from engine root"
-    val localWhitelist = File("$engineRoot/index-data/cache/whitelist.json")
-    val trackedWhitelist = File("$engineRoot/config/whitelist.json")
-    val whitelist = if (localWhitelist.exists()) localWhitelist else trackedWhitelist
+    val whitelist = resolveCuratedWhitelist()
+    logger.lifecycle(
+        "copyKotisatamaAssets: whitelist ${whitelist.absolutePath} " +
+            "(${validateCuratedWhitelist(whitelist)} domains)"
+    )
     from(whitelist) {
         into("kotisatama")
         rename { "whitelist.json" }

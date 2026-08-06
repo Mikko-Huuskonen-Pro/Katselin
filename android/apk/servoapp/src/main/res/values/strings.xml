@@ -31,6 +31,13 @@
   <string name="settings_consent_required">Hyväksy vain pakolliset</string>
   <string name="settings_consent_all">Hyväksy kaikki</string>
   <string name="settings_consent_off">Pois käytöstä</string>
+  <string name="settings_consent_categories_title">Tarkenna valintoja</string>
+  <string name="settings_consent_cat_preferences">Mieltymykset</string>
+  <string name="settings_consent_cat_performance">Suorituskyky</string>
+  <string name="settings_consent_cat_information">Tiedot</string>
+  <string name="settings_consent_cat_content">Sisältö</string>
+  <string name="settings_consent_cat_ads">Mainokset</string>
+  <string name="settings_consent_cat_other">Muut</string>
   <string name="search_widget_description">Hae satamasta</string>
   <string name="tabs_title">Välilehdet</string>
   <string name="tabs_new">Uusi välilehti</string>

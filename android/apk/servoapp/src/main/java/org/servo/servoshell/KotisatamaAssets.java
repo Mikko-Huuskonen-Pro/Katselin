@@ -14,6 +14,9 @@ import android.util.Log;
 
 import androidx.preference.PreferenceManager;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -28,9 +31,12 @@ public final class KotisatamaAssets {
     private static final String ASSET_PREFIX = "kotisatama/";
     /** SharedPreferences key — matches SettingsActivity. */
     public static final String PREF_CONSENT_MODE = "consent_mode";
+    public static final String PREF_CONSENT_VALUES = "consent_values";
     public static final String CONSENT_MODE_REQUIRED = "required";
     public static final String CONSENT_MODE_ALL = "all";
+    public static final String CONSENT_MODE_CUSTOM = "custom";
     public static final String CONSENT_MODE_OFF = "off";
+    public static final String[] CONSENT_CATEGORY_KEYS = {"A", "B", "D", "E", "F", "X"};
 
     private KotisatamaAssets() {}
 
@@ -41,7 +47,11 @@ public final class KotisatamaAssets {
             return;
         }
 
-        File whitelist = extractAsset(context, ASSET_PREFIX + "whitelist.json", new File(base, "whitelist.json"));
+        // Size-checked so APK updates replace stale whitelist (incl. cookieAutomation rules).
+        File whitelist = extractAssetIfPresent(
+                context,
+                ASSET_PREFIX + "whitelist.json",
+                new File(base, "whitelist.json"));
         File documents = extractAsset(context, ASSET_PREFIX + "documents.json", new File(base, "documents.json"));
         File indexDump = extractAssetIfPresent(context, ASSET_PREFIX + "index.dump", new File(base, "index.dump"));
         // Legacy glibc binary in assets — only used if jniLibs libmeilisearch.so is missing.
@@ -108,6 +118,9 @@ public final class KotisatamaAssets {
                 Log.w(TAG, "Meilisearch binary not bundled — local search unavailable offline");
             }
             Os.setenv("KOTISATAMA_CONSENT_MODE", consentMode, true);
+            if (!CONSENT_MODE_OFF.equals(consentMode)) {
+                Os.setenv("KOTISATAMA_CONSENT_VALUES", consentValuesJson(prefs, consentMode), true);
+            }
             if (consentScript != null && !CONSENT_MODE_OFF.equals(consentMode)) {
                 Os.setenv("KOTISATAMA_CONSENT_SCRIPT", consentScript.getAbsolutePath(), true);
                 Log.i(TAG, "Consent script: " + consentScript.getAbsolutePath() + " (mode=" + consentMode + ")");
@@ -136,8 +149,79 @@ public final class KotisatamaAssets {
                 return CONSENT_MODE_OFF;
             case CONSENT_MODE_REQUIRED:
             case "necessary":
+            case CONSENT_MODE_CUSTOM:
+                return raw.toLowerCase().equals(CONSENT_MODE_CUSTOM)
+                        ? CONSENT_MODE_CUSTOM
+                        : CONSENT_MODE_REQUIRED;
             default:
                 return CONSENT_MODE_REQUIRED;
+        }
+    }
+
+    public static String consentValuesJson(SharedPreferences prefs, String consentMode) {
+        String stored = prefs.getString(PREF_CONSENT_VALUES, null);
+        if (stored != null && !stored.isEmpty()) {
+            try {
+                new JSONObject(stored);
+                return stored;
+            } catch (JSONException ignored) {
+                Log.w(TAG, "Invalid consent_values JSON — using defaults");
+            }
+        }
+        return defaultConsentValuesJson(CONSENT_MODE_ALL.equals(consentMode));
+    }
+
+    public static String defaultConsentValuesJson(boolean acceptAll) {
+        try {
+            JSONObject values = new JSONObject();
+            for (String key : CONSENT_CATEGORY_KEYS) {
+                values.put(key, acceptAll);
+            }
+            return values.toString();
+        } catch (JSONException e) {
+            return acceptAll
+                    ? "{\"A\":true,\"B\":true,\"D\":true,\"E\":true,\"F\":true,\"X\":true}"
+                    : "{\"A\":false,\"B\":false,\"D\":false,\"E\":false,\"F\":false,\"X\":false}";
+        }
+    }
+
+    public static boolean[] readConsentCategoryValues(SharedPreferences prefs, String consentMode) {
+        boolean[] result = new boolean[CONSENT_CATEGORY_KEYS.length];
+        String stored = prefs.getString(PREF_CONSENT_VALUES, null);
+        if (stored != null && !stored.isEmpty()) {
+            try {
+                JSONObject values = new JSONObject(stored);
+                for (int i = 0; i < CONSENT_CATEGORY_KEYS.length; i++) {
+                    result[i] = values.optBoolean(CONSENT_CATEGORY_KEYS[i], false);
+                }
+                return result;
+            } catch (JSONException ignored) {
+                Log.w(TAG, "Invalid consent_values JSON in preferences");
+            }
+        }
+        boolean acceptAll = CONSENT_MODE_ALL.equals(consentMode);
+        for (int i = 0; i < result.length; i++) {
+            result[i] = acceptAll;
+        }
+        return result;
+    }
+
+    public static void saveConsentCategoryValues(
+            SharedPreferences prefs,
+            String consentMode,
+            boolean[] categoryValues
+    ) {
+        try {
+            JSONObject values = new JSONObject();
+            for (int i = 0; i < CONSENT_CATEGORY_KEYS.length; i++) {
+                values.put(CONSENT_CATEGORY_KEYS[i], categoryValues[i]);
+            }
+            prefs.edit()
+                    .putString(PREF_CONSENT_MODE, consentMode)
+                    .putString(PREF_CONSENT_VALUES, values.toString())
+                    .apply();
+        } catch (JSONException e) {
+            Log.e(TAG, "Failed to save consent category values", e);
         }
     }
 

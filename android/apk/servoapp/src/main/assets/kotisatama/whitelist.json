@@ -438,7 +438,32 @@
         "media",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "aamulehti.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "aanekoskenseurakunta.fi",
@@ -2001,7 +2026,32 @@
         "hopeakettu"
       ],
       "type": "white",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "bbc.co.uk",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "bbc.com",
@@ -2013,7 +2063,32 @@
         "hopeakettu"
       ],
       "type": "white",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "bbc.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "bellagolf.club",
@@ -2049,7 +2124,32 @@
         "sanomalehti"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "bild.de",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "biltema.fi",
@@ -4724,7 +4824,32 @@
         "hopeakettu"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "ft.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "fungolf.fi",
@@ -6802,7 +6927,32 @@
         "uutiset",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "hs.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "hsky.fi",
@@ -7490,7 +7640,32 @@
         "uutiset",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "iltalehti.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "iltasanomat.fi",
@@ -7500,7 +7675,32 @@
         "uutiset",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "iltasanomat.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "imatra.fi",
@@ -7694,7 +7894,32 @@
         "media",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "is.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "isku.fi",
@@ -9642,7 +9867,32 @@
         "talous",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "kauppalehti.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "kaupunginmuseo.vantaa.fi",
@@ -20457,7 +20707,32 @@
         "videot",
         "lapsi"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "ruutu.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "rvpk.fi",
@@ -22697,7 +22972,32 @@
         "hopeakettu"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "sueddeutsche.de",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "sulkava.fi",
@@ -23804,7 +24104,32 @@
         "hopeakettu"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "theguardian.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "thesun.co.uk",
@@ -27165,7 +27490,32 @@
         "hopeakettu"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "welt.de",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "werstas.fi",
@@ -27447,7 +27797,128 @@
         "tv",
         "hopeakettu"
       ],
-      "type": "white"
+      "type": "white",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "yle.fi",
+        "rule": {
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "#yle-consent-sdk-container"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "action": {
+                "type": "hide",
+                "target": {
+                  "selector": "#yle-consent-sdk-container .ycd-background"
+                }
+              },
+              "name": "HIDE_CMP"
+            },
+            {
+              "action": {
+                "type": "ifallowall",
+                "trueAction": {
+                  "type": "click",
+                  "target": {
+                    "selector": "[name=accept-all-consents]"
+                  }
+                },
+                "falseAction": {
+                  "type": "ifallownone",
+                  "trueAction": {
+                    "type": "click",
+                    "target": {
+                      "selector": "[name=accept-necessary-consents]"
+                    }
+                  },
+                  "falseAction": {
+                    "type": "list",
+                    "actions": [
+                      {
+                        "type": "click",
+                        "target": {
+                          "selector": "[name=select-consents]"
+                        }
+                      },
+                      {
+                        "type": "consent",
+                        "consents": [
+                          {
+                            "matcher": {
+                              "type": "checkbox",
+                              "target": {
+                                "selector": "#ycd_personalization"
+                              }
+                            },
+                            "toggleAction": {
+                              "type": "click",
+                              "target": {
+                                "selector": "#ycd_personalization"
+                              }
+                            },
+                            "type": "E"
+                          },
+                          {
+                            "matcher": {
+                              "type": "checkbox",
+                              "target": {
+                                "selector": "#ycd_development"
+                              }
+                            },
+                            "toggleAction": {
+                              "type": "click",
+                              "target": {
+                                "selector": "#ycd_development"
+                              }
+                            },
+                            "type": "B"
+                          },
+                          {
+                            "matcher": {
+                              "type": "checkbox",
+                              "target": {
+                                "selector": "#ycd_embedded_social_media"
+                              }
+                            },
+                            "toggleAction": {
+                              "type": "click",
+                              "target": {
+                                "selector": "#ycd_embedded_social_media"
+                              }
+                            },
+                            "type": "E"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "click",
+                        "target": {
+                          "selector": "[name=accept-all-consents]"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "name": "SAVE_CONSENT"
+            },
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "yle.fi/lapset",
@@ -27732,7 +28203,32 @@
         "hopeakettu"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "zeit.de",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "zoom.us",

@@ -107,13 +107,48 @@ class SettingsActivity : ComponentActivity() {
         )
         var selected by remember {
             mutableStateOf(
-                KotisatamaAssets.normalizeConsentMode(
-                    preferences.getString(
-                        KotisatamaAssets.PREF_CONSENT_MODE,
-                        KotisatamaAssets.CONSENT_MODE_REQUIRED,
-                    ),
-                ),
+                preferences.getString(
+                    KotisatamaAssets.PREF_CONSENT_MODE,
+                    KotisatamaAssets.CONSENT_MODE_REQUIRED,
+                ) ?: KotisatamaAssets.CONSENT_MODE_REQUIRED,
             )
+        }
+        val categoryLabels = listOf(
+            R.string.settings_consent_cat_preferences,
+            R.string.settings_consent_cat_performance,
+            R.string.settings_consent_cat_information,
+            R.string.settings_consent_cat_content,
+            R.string.settings_consent_cat_ads,
+            R.string.settings_consent_cat_other,
+        )
+        var categoryValues by remember {
+            mutableStateOf(
+                KotisatamaAssets.readConsentCategoryValues(
+                    preferences,
+                    KotisatamaAssets.normalizeConsentMode(selected),
+                ).toList(),
+            )
+        }
+
+        fun applyPreset(mode: String) {
+            selected = mode
+            val acceptAll = mode == KotisatamaAssets.CONSENT_MODE_ALL
+            categoryValues = List(KotisatamaAssets.CONSENT_CATEGORY_KEYS.size) { acceptAll }
+            KotisatamaAssets.saveConsentCategoryValues(
+                preferences,
+                mode,
+                categoryValues.toBooleanArray(),
+            )
+        }
+
+        fun applyCustomCategory(index: Int, enabled: Boolean) {
+            categoryValues = categoryValues.toMutableList().also { it[index] = enabled }
+            KotisatamaAssets.saveConsentCategoryValues(
+                preferences,
+                KotisatamaAssets.CONSENT_MODE_CUSTOM,
+                categoryValues.toBooleanArray(),
+            )
+            selected = KotisatamaAssets.CONSENT_MODE_CUSTOM
         }
 
         Text(
@@ -128,21 +163,39 @@ class SettingsActivity : ComponentActivity() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        selected = value
-                        preferences.edit { putString(KotisatamaAssets.PREF_CONSENT_MODE, value) }
-                    }
+                    .clickable { applyPreset(value) }
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(
                     selected = selected == value,
-                    onClick = {
-                        selected = value
-                        preferences.edit { putString(KotisatamaAssets.PREF_CONSENT_MODE, value) }
-                    },
+                    onClick = { applyPreset(value) },
                 )
                 Text(text = stringResource(labelRes))
+            }
+        }
+
+        if (selected != KotisatamaAssets.CONSENT_MODE_OFF) {
+            Text(
+                text = stringResource(R.string.settings_consent_categories_title),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            )
+            categoryLabels.forEachIndexed { index, labelRes ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(labelRes),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = categoryValues[index],
+                        onCheckedChange = { applyCustomCategory(index, it) },
+                    )
+                }
             }
         }
     }

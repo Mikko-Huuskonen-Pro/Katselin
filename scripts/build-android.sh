@@ -285,6 +285,21 @@ if [[ $SKIP_WHITELIST -eq 0 ]]; then
   if [[ -n "$CLOSED" && -f "$CLOSED/valkoiset-sivut/whitelist-unified.json" ]]; then
     step "Whitelist sync"
     mkdir -p "$ENGINE_ROOT/index-data/cache"
+    if ! python3 - <<'PY' "$CLOSED/valkoiset-sivut/whitelist-unified.json"
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as f:
+    data = json.load(f)
+domains = data.get("domains") or []
+if len(domains) < 500:
+    raise SystemExit(f"whitelist too small: {len(domains)} domains in {path}")
+cookie = sum(1 for d in domains if d.get("cookieAutomation"))
+print(f"whitelist ok: {len(domains)} domains, {cookie} cookieAutomation")
+PY
+    then
+      echo "Whitelist JSON invalid or truncated: $CLOSED/valkoiset-sivut/whitelist-unified.json" >&2
+      exit 1
+    fi
     cp "$CLOSED/valkoiset-sivut/whitelist-unified.json" "$ENGINE_ROOT/index-data/cache/whitelist.json"
     export KOTISATAMA_WHITELIST_PATH="$ENGINE_ROOT/index-data/cache/whitelist.json"
   else

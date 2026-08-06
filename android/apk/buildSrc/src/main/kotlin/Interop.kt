@@ -63,6 +63,79 @@ fun Project.engineRoot(): File {
 /** Alias: assetit ja target/ elävät moottorirepossa. */
 fun Project.repoRoot(): File = engineRoot()
 
+private const val MIN_CURATED_WHITELIST_DOMAINS = 500
+
+/**
+ * Validate curated whitelist JSON (domain count sanity check).
+ */
+fun validateCuratedWhitelist(file: File): Int {
+    if (!file.isFile) {
+        throw GradleException("Whitelist not found: ${file.absolutePath}")
+    }
+    val text = file.readText(Charsets.UTF_8)
+    val domainCount = Regex(""""domain"\s*:""").findAll(text).count()
+    if (domainCount < MIN_CURATED_WHITELIST_DOMAINS) {
+        throw GradleException(
+            """
+            Whitelist ${file.absolutePath} looks truncated ($domainCount domains, need >= $MIN_CURATED_WHITELIST_DOMAINS).
+            Run: Kotisatama/scripts/sync-whitelist.ps1
+            Source: Kotisataman-suljetut-osat/valkoiset-sivut/whitelist-unified.json
+            """.trimIndent()
+        )
+    }
+    return domainCount
+}
+
+/**
+ * Resolve full Valkoiset sivut whitelist for APK packaging.
+ *
+ * Priority:
+ * 1. KOTISATAMA_WHITELIST_PATH (if valid)
+ * 2. Kotisataman-suljetut-osat/valkoiset-sivut/whitelist-unified.json
+ * 3. engine index-data/cache/whitelist.json
+ *
+ * Never falls back to config/whitelist.json (dev stub, ~15 domains).
+ */
+fun Project.resolveCuratedWhitelist(): File {
+    normalizeAndroidPath(System.getenv("KOTISATAMA_WHITELIST_PATH"))
+        ?.let(::File)
+        ?.takeIf { it.isFile }
+        ?.let { file ->
+            validateCuratedWhitelist(file)
+            return file
+        }
+
+    val closedCandidates = listOf(
+        katselinRoot().parentFile.resolve("Kotisataman-suljetut-osat/valkoiset-sivut/whitelist-unified.json"),
+        engineRoot().parentFile.resolve("Kotisataman-suljetut-osat/valkoiset-sivut/whitelist-unified.json"),
+    )
+    for (candidate in closedCandidates) {
+        if (candidate.isFile) {
+            validateCuratedWhitelist(candidate)
+            return candidate
+        }
+    }
+
+    val cache = engineRoot().resolve("index-data/cache/whitelist.json")
+    if (cache.isFile) {
+        validateCuratedWhitelist(cache)
+        return cache
+    }
+
+    throw GradleException(
+        """
+        Curated whitelist missing for APK build.
+
+        Expected one of:
+          Kotisataman-suljetut-osat/valkoiset-sivut/whitelist-unified.json
+          ${cache.absolutePath}
+
+        Sync with:
+          cd Kotisatama && ./scripts/sync-whitelist.ps1
+        """.trimIndent()
+    )
+}
+
 fun Project.getTargetDir(debug: Boolean, arch: String): String {
     return engineRoot().absolutePath + "/target/" + getSubTargetDir(debug, arch)
 }
