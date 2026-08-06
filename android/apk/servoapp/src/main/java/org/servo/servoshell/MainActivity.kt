@@ -437,7 +437,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
         getSystemService<InputMethodManager>()?.hideSoftInputFromWindow(servoView.windowToken, InputMethodManager.SHOW_IMPLICIT)
     }
 
-    override fun onAlert(message: String?) {
+    override fun onAlert(message: String) {
         AlertDialog.Builder(this)
             .setMessage(message)
             .show()
@@ -463,13 +463,12 @@ class MainActivity : ComponentActivity(), Servo.Client {
         refreshBlockedStats()
     }
 
-    override fun onTitleChanged(title: String?) {
-        currentTitle = title.orEmpty()
+    override fun onTitleChanged(title: String) {
+        currentTitle = title
         refreshTabEntries()
     }
 
-    override fun onUrlChanged(url: String?) {
-        val url = url.orEmpty()
+    override fun onUrlChanged(url: String) {
         urlTextFieldState.edit { replace(0, length, omniboxDisplayUrl(url)) }
         currentUrl = url
         showReportState.value = servoView.kotisatamaShouldShowReport(currentUrl)
@@ -483,9 +482,9 @@ class MainActivity : ComponentActivity(), Servo.Client {
         canGoForwardState.value = canGoForward
     }
 
-    override fun onOpenExternalResource(url: String?, mimeType: String?, filename: String?) {
+    override fun onOpenExternalResource(url: String, mimeType: String, filename: String) {
         isRefreshingState.value = false
-        KotisatamaUi.enqueueDownload(this, url.orEmpty(), mimeType, filename)
+        KotisatamaUi.enqueueDownload(this, url, mimeType, filename)
     }
 
     override fun onRedrawing(redrawing: Boolean) {
@@ -557,7 +556,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
         }
     }
 
-    override fun onMediaSessionMetadata(title: String?, artist: String?, album: String?) {
+    override fun onMediaSessionMetadata(title: String, artist: String, album: String) {
         Log.d("onMediaSessionMetadata", "$title $artist $album")
         val mediaSession = mediaSession ?: MediaSession(servoView, applicationContext).also { mediaSession = it }
         mediaSession.updateMetadata(title, artist, album)
