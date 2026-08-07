@@ -261,6 +261,11 @@ EOF
 
 ensure_android_sdk
 
+# Valinnainen: export CARGO_TARGET_DIR=$HOME/ks-target-android WSL:ssä jos /mnt/c/target I/O-virheitä.
+if is_wsl && [[ -n "${CARGO_TARGET_DIR:-}" ]]; then
+  echo "CARGO_TARGET_DIR=$CARGO_TARGET_DIR (user override)"
+fi
+
 cd "$ENGINE_ROOT"
 
 if [[ $SKIP_BOOTSTRAP -eq 0 ]]; then
@@ -366,6 +371,12 @@ else
 fi
 
 APK="$ENGINE_ROOT/target/$TARGET/$PROFILE/servoapp.apk"
+if [[ ! -f "$APK" && -n "${CARGO_TARGET_DIR:-}" ]]; then
+  ALT_APK="${CARGO_TARGET_DIR}/${TARGET}/${PROFILE}/servoapp.apk"
+  if [[ -f "$ALT_APK" ]]; then
+    APK="$ALT_APK"
+  fi
+fi
 if [[ ! -f "$APK" && -n "$GRADLE_APK" && -f "$GRADLE_APK" ]]; then
   APK="$GRADLE_APK"
 fi

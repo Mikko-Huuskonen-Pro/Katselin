@@ -35,6 +35,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -88,8 +89,21 @@ class MainActivity : ComponentActivity(), Servo.Client {
     private var tabCountState = mutableStateOf(1)
     private var mediaSession: MediaSession? = null
     private lateinit var historyManager: HistoryManager
+    private lateinit var tabSessionManager: TabSessionManager
+    private var pendingSessionRestore: TabSessionManager.TabSession? = null
+    private var sessionRestoreInProgress = false
+    private var awaitingFirstLoadCallback = false
+    private var deferredLaunch: DeferredLaunch = DeferredLaunch.None
     private var currentUrl = ""
     private var currentTitle = ""
+
+    private sealed class DeferredLaunch {
+        data object None : DeferredLaunch()
+
+        data class ExternalUrl(val url: String) : DeferredLaunch()
+
+        data object Widget : DeferredLaunch()
+    }
 
     // KOTISATAMA-PATCH: kokeelliset web-alustan prefs oletuksena päällä (sama kuin desktop Kotisatama).
     private class Settings(preferences: SharedPreferences) {
@@ -108,12 +122,16 @@ class MainActivity : ComponentActivity(), Servo.Client {
         // KOTISATAMA-PATCH: valmistele whitelist, hakuindeksi ja Meilisearch-polku ennen ServoView:ta — 在ServoView之前准备白名单、搜索索引和Meilisearch路径。
         KotisatamaAssets.prepare(this)
 
+        tabSessionManager = TabSessionManager(this)
+        val savedSession = tabSessionManager.loadSession()
+        val launchIntent = intent
+        deferredLaunch = resolveDeferredLaunch(launchIntent)
+
         servoView = ServoView(this)
 
         historyManager = HistoryManager(this)
 
         updateSettingsIfNecessary(true)
-        handleLaunchIntent(intent, fromNewIntent = false)
 
         setContent {
             val isWindowWidthAtLeastMedium = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(600)
@@ -293,20 +311,32 @@ class MainActivity : ComponentActivity(), Servo.Client {
             e.printStackTrace()
         }
 
-        val intent = getIntent()
-        val args = intent.getStringExtra("servoargs")
-        val log = intent.getStringExtra("servolog")
+        val args = launchIntent.getStringExtra("servoargs")
+        val log = launchIntent.getStringExtra("servolog")
         servoView.setServoArgs(args, log, settings.experimental)
 
-        if (Intent.ACTION_VIEW == intent.action && intent.data != null) {
-            servoView.loadUri(intent.data.toString())
-        } else if (isWidgetLaunch(intent)) {
-            // KOTISATAMA-PATCH: widget → about:blank ensimmäiselle välilehdelle (initialUri) — 小组件首标签空白页。
-            openBlankSearchPage()
+        // KOTISATAMA-PATCH: palauta tallennettu istunto tai käynnistä intent/widget — 恢复保存的会话或按Intent/小组件启动。
+        if (savedSession != null) {
+            servoView.loadUri(savedSession.tabs.first().url)
+            pendingSessionRestore = savedSession
+            awaitingFirstLoadCallback = true
+        } else {
+            when (val launch = deferredLaunch) {
+                is DeferredLaunch.ExternalUrl -> servoView.loadUri(launch.url)
+                is DeferredLaunch.Widget -> openBlankSearchPage()
+                DeferredLaunch.None -> Unit
+            }
+            deferredLaunch = DeferredLaunch.None
         }
     }
 
+    override fun onStop() {
+        saveTabSession()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        saveTabSession()
         super.onDestroy()
         mediaSession?.hideMediaSessionControls()
     }
@@ -453,6 +483,16 @@ class MainActivity : ComponentActivity(), Servo.Client {
     // INFO: This currently gets called multiple times on each load.
     override fun onLoadEnded() {
         Log.i(TAG, "onLoadEnded: ")
+        if (awaitingFirstLoadCallback) {
+            awaitingFirstLoadCallback = false
+            val session = pendingSessionRestore
+            pendingSessionRestore = null
+            if (session != null) {
+                completeSessionRestore(session)
+            } else {
+                runDeferredLaunch()
+            }
+        }
         if (currentUrl.isNotEmpty()) {
             // HistoryManager has a basic method of preventing clobbering
             // by the fact that onLoadEnded gets called multiple times
@@ -493,24 +533,100 @@ class MainActivity : ComponentActivity(), Servo.Client {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleLaunchIntent(intent, fromNewIntent = true)
+        deferredLaunch = resolveDeferredLaunch(intent)
+        when (val launch = deferredLaunch) {
+            is DeferredLaunch.ExternalUrl -> {
+                servoView.newWebView()
+                servoView.postDelayed({
+                    loadUrl(launch.url)
+                    refreshTabEntries()
+                    deferredLaunch = DeferredLaunch.None
+                }, 150)
+            }
+            is DeferredLaunch.Widget -> {
+                focusSearchState.value = intent.getBooleanExtra(EXTRA_FOCUS_SEARCH, false)
+                openNewTabFromWidget()
+                deferredLaunch = DeferredLaunch.None
+            }
+            DeferredLaunch.None -> Unit
+        }
+    }
+
+    private fun resolveDeferredLaunch(intent: Intent?): DeferredLaunch {
+        if (Intent.ACTION_VIEW == intent?.action && intent.data != null) {
+            return DeferredLaunch.ExternalUrl(intent.data.toString())
+        }
+        if (isWidgetLaunch(intent)) {
+            focusSearchState.value = intent?.getBooleanExtra(EXTRA_FOCUS_SEARCH, false) == true
+            return DeferredLaunch.Widget
+        }
+        return DeferredLaunch.None
+    }
+
+    private fun completeSessionRestore(session: TabSessionManager.TabSession) {
+        sessionRestoreInProgress = true
+        restoreAdditionalTabs(session, fromIndex = 1) {
+            servoView.activateWebView(session.activeIndex)
+            servoView.postDelayed({
+                refreshTabEntries()
+                sessionRestoreInProgress = false
+                runDeferredLaunch()
+            }, 150)
+        }
+    }
+
+    private fun restoreAdditionalTabs(
+        session: TabSessionManager.TabSession,
+        fromIndex: Int,
+        onComplete: () -> Unit,
+    ) {
+        if (fromIndex >= session.tabs.size) {
+            onComplete()
+            return
+        }
+        servoView.newWebView()
+        val url = session.tabs[fromIndex].url
+        servoView.postDelayed({
+            servoView.loadUri(url)
+            servoView.postDelayed({
+                restoreAdditionalTabs(session, fromIndex + 1, onComplete)
+            }, 200)
+        }, 150)
+    }
+
+    private fun runDeferredLaunch() {
+        when (val launch = deferredLaunch) {
+            DeferredLaunch.None -> Unit
+            is DeferredLaunch.ExternalUrl -> {
+                servoView.newWebView()
+                servoView.postDelayed({
+                    loadUrl(launch.url)
+                    refreshTabEntries()
+                }, 150)
+            }
+            DeferredLaunch.Widget -> openNewTabFromWidget()
+        }
+        deferredLaunch = DeferredLaunch.None
+    }
+
+    private fun saveTabSession() {
+        if (!::servoView.isInitialized || sessionRestoreInProgress) {
+            return
+        }
+        val tabs = parseTabEntries(servoView.listWebViews())
+        if (tabs.isEmpty()) {
+            return
+        }
+        val activeIndex = tabs.indexOfFirst { it.active }.takeIf { it >= 0 } ?: 0
+        tabSessionManager.saveSession(
+            tabs.map { TabSessionManager.SavedTab(url = it.url, title = it.title) },
+            activeIndex,
+        )
     }
 
     private fun isWidgetLaunch(intent: Intent?): Boolean {
         return intent?.getBooleanExtra(EXTRA_FOCUS_SEARCH, false) == true ||
             intent?.getBooleanExtra(EXTRA_OPEN_BLANK, false) == true
-    }
-
-    private fun handleLaunchIntent(intent: Intent?, fromNewIntent: Boolean) {
-        // KOTISATAMA-PATCH: widget avaa uuden tyhjän välilehden + fokusoi omniboxin — 小组件打开新空白标签并聚焦搜索栏。
-        if (!isWidgetLaunch(intent)) return
-        focusSearchState.value = intent?.getBooleanExtra(EXTRA_FOCUS_SEARCH, false) == true
-        if (!::servoView.isInitialized) return
-        if (fromNewIntent) {
-            openNewTabFromWidget()
-        } else {
-            openBlankSearchPage()
-        }
     }
 
     private fun openNewTabFromWidget() {
@@ -665,6 +781,7 @@ private data class TabEntry(
     val title: String,
     val url: String,
     val active: Boolean,
+    val discarded: Boolean = false,
 )
 
 private fun parseTabEntries(json: String): List<TabEntry> {
@@ -679,6 +796,7 @@ private fun parseTabEntries(json: String): List<TabEntry> {
                         title = obj.optString("title"),
                         url = obj.optString("url"),
                         active = obj.optBoolean("active"),
+                        discarded = obj.optBoolean("discarded"),
                     ),
                 )
             }
@@ -706,6 +824,8 @@ private fun TabsDialog(
                 }
                 LazyColumn {
                     items(tabs, key = { it.index }) { tab ->
+                        val emptyTitle = stringResource(R.string.tabs_empty_title)
+                        val discardedLabel = stringResource(R.string.tabs_discarded)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -715,11 +835,23 @@ private fun TabsDialog(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = tab.title.ifBlank {
-                                        stringResource(R.string.tabs_empty_title)
-                                    } + if (tab.active) " *" else "",
+                                    text = buildString {
+                                        append(tab.title.ifBlank { emptyTitle })
+                                        if (tab.discarded) {
+                                            append(" · ")
+                                            append(discardedLabel)
+                                        }
+                                        if (tab.active) {
+                                            append(" *")
+                                        }
+                                    },
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    color = if (tab.discarded) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
                                 )
                                 Text(
                                     text = tab.url.ifBlank { "about:blank" },

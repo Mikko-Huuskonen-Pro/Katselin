@@ -1,10 +1,12 @@
 # Katselin Android – Integraatiosuunnitelma
 
 **Päivämäärä:** 1.8.2026  
-**Päivitetty:** 6.8.2026 — Upstream Servo 0.5.0 + ServoView Kotlin -portti; arm64 livetest-APK  
-**Versio:** 2.12  
+**Päivitetty:** 6.8.2026 — Välilehtien istunto (vaihe 1–2 OK emulaattorilla); vaihe 3 deferred (rustc ICE)  
+**Versio:** 2.13  
 **Haara:** Kotisatama `android-integraatio` (Rust) + Katselin-päärepo (APK/UI) + `Katselin-Consent-O-Matic` `katselin-bundle` + `Katselin.fi`  
 **Perustuu:** [Testit/Android 0.1 testit.md](Testit/Android%200.1%20testit.md), [Testit/Android 0.1 testit osa 2.md](Testit/Android%200.1%20testit%20osa%202.md), Kotisatama `AGENT.md`, `../docs/REPO-JAKO-SUUNNITELMA.md`
+
+> **v2.13 (6.8.2026):** Välilehtien pysyvyys + throttling. Haara `tab-session-persistence`. Emulaattori-smoke PASS (2+ välilehteä säilyy force-stopin jälkeen). Discarded-välilehdet (vaihe 3) deferred — Android-käännös ICE `check_mod_deathness` / `running_app_state`. Dokumentti: [Testit/2026-08-06-tab-session-persistence.md](Testit/2026-08-06-tab-session-persistence.md). APK: `Testit/releases/Katselin-tab-session-x64-20260806.apk`.
 
 > **v2.12 (6.8.2026):** Kotisatama upstream-merge (`52ee5768ff6`, Servo 0.5.0). Katselin: `servoview` Java→Kotlin upstream-mallilla + Kotisatama-JNI (välilehdet, haku, estotilastot, lataukset). `android-sdk-min` version catalogiin (mach-build). Livetest-dokumentti: [Testit/2026-08-06-upstream-servoview-kotlin.md](Testit/2026-08-06-upstream-servoview-kotlin.md). APK: `Testit/releases/Katselin-0.4.0-arm64-20260806.apk`.
 
@@ -89,7 +91,7 @@ Cross-käännöksen pääesteet (riippuvuuspuusta): `heed/lmdb-master-sys` (C-k�
 | Haku (Meilisearch) | ✅ localhost:7700 | ✅ NDK `libmeilisearch.so` + spawn (live PASS 3.8.) | M4 dump-CDN valinnainen |
 | JS-injektio | ✅ `--userscripts` | ✅ Consent userscript EGL:ssä | – |
 | Consent-O-Matic | – | ✅ bundle + env + asetukset; logcat PASS | Manuaalinen banneritesti (yle.fi) |
-| Välilehdet (UI + max 20) | ✅ Desktop | ✅ Alapalkki + dialogi + LRU | Max-raja / throttling livetestien jälkeen (emulaattorilla 5 välilehteä raskas) |
+| Välilehdet (UI + max 20) | ✅ Desktop | ✅ Alapalkki + dialogi + LRU + **istunto** (v2.13) | Istunto + throttling OK emulaattorilla; discarded (vaihe 3) deferred — ks. [Testit/2026-08-06-tab-session-persistence.md](Testit/2026-08-06-tab-session-persistence.md) |
 | Hakuwidget | – | ✅ Uusi välilehti + tyhjä omnibox | – |
 | Lataukset (PDF/ZIP/…) | – | ✅ DownloadManager-handoff | Livetest laitteella |
 | Volume-näppäimet | – | ✅ Passthrough Androidille | Livetest overlay |
@@ -248,7 +250,7 @@ Vaiheistus forkissa — **valmis ydin:**
 1. Widget → aina **uusi tyhjä välilehti**, kun sovellus on jo auki (`onNewIntent` → `newWebView`); kylmäkäynnistys: `about:blank` ensimmäiselle välilehdelle (`initialUri`).
 2. Omnibox ei näytä `about:blank`-tekstiä tyhjällä sivulla (`omniboxDisplayUrl`); fokus + `selectAll` widgetistä.
 
-**Muisti / emulaattori:** jokainen välilehti on täysi Servo-webview; piilotetut eivät vapauta muistia. Emulaattorilla ~5 välilehteä riittää hidastamaan. **Max-rajaa / throttlausta ei vielä laskettu** — päätetään livetestien jälkeen oikealla raudalla.
+**Muisti / emulaattori:** jokainen välilehti on täysi Servo-webview; piilotetut eivät vapauta muistia. Emulaattorilla ~5 välilehteä riittää hidastamaan. **v2.13:** taustavälilehtien `set_throttled(true)` käytössä; istunto palautuu force-stopin jälkeen. Discarded-välilehdet (max live vs. metadata) deferred — rustc ICE Android-käännöksessä (ks. [Testit/2026-08-06-tab-session-persistence.md](Testit/2026-08-06-tab-session-persistence.md)).
 
 **Jätetty pois (päätökset / rajaus):** Avomeri→Qwant UX-muutos; Google-redirect-purku; Telakka-jatkosuunnitelma; #15 whitelist-prosessi (jatkuva).
 

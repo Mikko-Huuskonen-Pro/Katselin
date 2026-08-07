@@ -43,6 +43,7 @@
   <string name="tabs_new">Uusi välilehti</string>
   <string name="tabs_close">Sulje</string>
   <string name="tabs_empty_title">Tyhjä sivu</string>
+  <string name="tabs_discarded">Lepotila</string>
 
   <!-- Historia -->
   <string name="history_title">Historia</string>

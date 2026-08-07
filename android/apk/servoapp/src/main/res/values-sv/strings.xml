@@ -42,6 +42,7 @@
   <string name="tabs_new">Ny flik</string>
   <string name="tabs_close">Stäng</string>
   <string name="tabs_empty_title">Tom sida</string>
+  <string name="tabs_discarded">Viloläge</string>
 
   <!-- Historik -->
   <string name="history_title">Historik</string>
