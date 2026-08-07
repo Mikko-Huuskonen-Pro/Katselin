@@ -26,6 +26,8 @@
   <string name="settings_title">Asetukset</string>
   <string name="settings_experimental_title">Kokeelliset ominaisuudet</string>
   <string name="settings_experimental_summary">Ota käyttöön kokeelliset web-alustan ominaisuudet</string>
+  <string name="settings_profile">Käyttäjäprofiili</string>
+  <string name="settings_profile_summary">Normi, Hopeakettu tai Lapsi — aseta profiili ja lukitse se tarvittaessa</string>
   <string name="settings_consent_title">Evästeiden automaattikäsittely</string>
   <string name="settings_consent_summary">Hyväksyy evästebannerit automaattisesti. Muutos vaatii sovelluksen uudelleenkäynnistyksen.</string>
   <string name="settings_consent_required">Hyväksy vain pakolliset</string>
@@ -44,6 +46,7 @@
   <string name="tabs_close">Sulje</string>
   <string name="tabs_empty_title">Tyhjä sivu</string>
   <string name="tabs_discarded">Lepotila</string>
+  <string name="tabs_evicted">Vanhin välilehti suljettiin, jotta muisti säilyy.</string>
 
   <!-- Historia -->
   <string name="history_title">Historia</string>

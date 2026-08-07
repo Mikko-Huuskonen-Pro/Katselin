@@ -6,6 +6,7 @@
 package org.servo.servoshell
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -39,6 +40,10 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 
 class SettingsActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_LOAD_URL = "load_url"
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
@@ -67,6 +72,19 @@ class SettingsActivity : ComponentActivity() {
                         summary = stringResource(R.string.settings_experimental_summary),
                         preferences = preferences,
                         preferenceKey = "experimental",
+                    )
+                    HorizontalDivider()
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_profile)) },
+                        supportingContent = { Text(stringResource(R.string.settings_profile_summary)) },
+                        modifier = Modifier
+                            .clickable {
+                                setResult(
+                                    RESULT_OK,
+                                    Intent().putExtra(EXTRA_LOAD_URL, "servo:config"),
+                                )
+                                finish()
+                            },
                     )
                     HorizontalDivider()
                     ConsentModeSection(preferences = preferences)

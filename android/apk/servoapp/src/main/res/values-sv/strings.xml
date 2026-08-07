@@ -25,6 +25,8 @@
   <string name="settings_title">Inställningar</string>
   <string name="settings_experimental_title">Experimentella funktioner</string>
   <string name="settings_experimental_summary">Aktivera experimentella funktioner för webbplattformen</string>
+  <string name="settings_profile">Användarprofil</string>
+  <string name="settings_profile_summary">Normal, Silverkedja eller Barn — välj profil och lås vid behov</string>
   <string name="settings_consent_title">Automatisk cookiehantering</string>
   <string name="settings_consent_summary">Godkänner cookie-banner automatiskt. Ändringen kräver omstart av appen.</string>
   <string name="settings_consent_required">Godkänn endast nödvändiga</string>
@@ -43,6 +45,7 @@
   <string name="tabs_close">Stäng</string>
   <string name="tabs_empty_title">Tom sida</string>
   <string name="tabs_discarded">Viloläge</string>
+  <string name="tabs_evicted">Den äldsta fliken stängdes för att spara minne.</string>
 
   <!-- Historik -->
   <string name="history_title">Historik</string>

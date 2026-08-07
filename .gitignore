@@ -28,3 +28,7 @@ Thumbs.db
 android/ui-dump.xml
 android/m23-build.log
 android/Testit/releases/*.apk
+
+# Local device APK copies (built locally, not committed)
+/servoapp-arm64*.apk
+

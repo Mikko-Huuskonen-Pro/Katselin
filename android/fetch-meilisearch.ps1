@@ -15,4 +15,4 @@ $OutFile = Join-Path $Dest "meilisearch"
 Write-Host "Downloading Meilisearch v$Version..."
 Invoke-WebRequest -Uri $Url -OutFile $OutFile
 Write-Host "Installed: $OutFile"
-Write-Host "Note: Linux glibc binary will not run on Android bionic — NDK build is the real path."
+Write-Host "Note: Linux glibc binary will not run on Android bionic - NDK build is the real path."

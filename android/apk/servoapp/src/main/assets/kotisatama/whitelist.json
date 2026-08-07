@@ -1945,7 +1945,32 @@
         "auto",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "autotalli.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "avan.fi",
@@ -4110,7 +4135,32 @@
         "kiinteistö",
         "asuntokauppa"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "etuovi.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "eura.fi",
@@ -4296,7 +4346,32 @@
         "hopeakettu"
       ],
       "type": "yellow",
-      "region": "kansainvalinen"
+      "region": "kansainvalinen",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "faz.net",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "fennia.fi",
@@ -15910,7 +15985,32 @@
         "auto",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "nettiauto.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "nettiterveysapteekki.fi",
@@ -16517,7 +16617,32 @@
         "kiinteistö",
         "asuntokauppa"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "oikotie.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "oiwallinen.fi",
@@ -20544,7 +20669,32 @@
         "hopeakettu",
         "lapsi"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "ruokala.net",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "ruokavirasto.fi",
@@ -22558,7 +22708,32 @@
         "ruoka",
         "hopeakettu"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "soppa365.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "sopulivet.fi",
@@ -24398,7 +24573,32 @@
         "kirpputori",
         "kierrätys"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "tori.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "tornio.fi",
@@ -27386,7 +27586,32 @@
         "vuokra-asunto",
         "kiinteistö"
       ],
-      "type": "yellow"
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "vuokraovi.com",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
     },
     {
       "domain": "vuosaarenapteekki.fi",
@@ -27582,8 +27807,7 @@
         "kansainvälinen",
         "tietosanakirja",
         "oppiminen",
-        "hopeakettu",
-        "lapsi"
+        "hopeakettu"
       ],
       "type": "white",
       "region": "kansainvalinen"
@@ -28093,8 +28317,7 @@
       "tags": [
         "kansainvälinen",
         "video",
-        "hopeakettu",
-        "lapsi"
+        "hopeakettu"
       ],
       "type": "yellow",
       "region": "kansainvalinen"

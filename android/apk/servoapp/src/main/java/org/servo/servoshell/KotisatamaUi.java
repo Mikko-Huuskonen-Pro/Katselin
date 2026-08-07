@@ -110,6 +110,7 @@ public final class KotisatamaUi {
         return lower.startsWith("http://")
                 || lower.startsWith("https://")
                 || lower.startsWith("about:")
+                || lower.startsWith("servo:")
                 || lower.contains(".");
     }
 

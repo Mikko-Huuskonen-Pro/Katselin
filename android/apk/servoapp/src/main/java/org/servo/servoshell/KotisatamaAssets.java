@@ -66,6 +66,14 @@ public final class KotisatamaAssets {
         File resourcesRoot = new File(base, "resources");
         extractAssetTree(context.getAssets(), ASSET_PREFIX + "resources", resourcesRoot);
 
+        // KOTISATAMA-PATCH: wiki snapshots + profile whitelist exports — 维基快照与按配置文件的白名单导出。
+        extractAssetTree(context.getAssets(), ASSET_PREFIX + "snapshots-full", new File(base, "snapshots-full"));
+        extractAssetTree(context.getAssets(), ASSET_PREFIX + "snapshots-lapsi", new File(base, "snapshots-lapsi"));
+        extractAssetIfPresent(context, ASSET_PREFIX + "hopeakettu-whitelist.json",
+                new File(base, "hopeakettu-whitelist.json"));
+        extractAssetIfPresent(context, ASSET_PREFIX + "lapsi-whitelist.json",
+                new File(base, "lapsi-whitelist.json"));
+
         File dbDir = new File(base, "meilisearch-db");
         File dumpDir = new File(base, "meilisearch-dumps");
         File snapshotDir = new File(base, "meilisearch-snapshots");

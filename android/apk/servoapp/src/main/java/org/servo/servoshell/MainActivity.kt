@@ -14,6 +14,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.util.Log
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -105,7 +106,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
         data object Widget : DeferredLaunch()
     }
 
-    // KOTISATAMA-PATCH: kokeelliset web-alustan prefs oletuksena päällä (sama kuin desktop Kotisatama).
+    // KOTISATAMA-PATCH: kokeelliset web-alustan prefs oletuksena päällä (sama kuin desktop Kotisatama) — 实验性web平台prefs默认开启（与桌面Kotisatama相同）。
     private class Settings(preferences: SharedPreferences) {
         var experimental = preferences.getBoolean("experimental", true)
     }
@@ -316,9 +317,14 @@ class MainActivity : ComponentActivity(), Servo.Client {
         servoView.setServoArgs(args, log, settings.experimental)
 
         // KOTISATAMA-PATCH: palauta tallennettu istunto tai käynnistä intent/widget — 恢复保存的会话或按Intent/小组件启动。
+        // Istunto rajataan MAX_TABS:iin (Testit 2026-08-06: vaihe 3 discard ei buildissa → hard-raja live-webviewille).
         if (savedSession != null) {
-            servoView.loadUri(savedSession.tabs.first().url)
-            pendingSessionRestore = savedSession
+            val capped = savedSession.cappedTo(MAX_TABS)
+            if (capped.tabs.size < savedSession.tabs.size) {
+                Log.i(TAG, "Session trimmed ${savedSession.tabs.size} → ${capped.tabs.size} (max live tabs)")
+            }
+            servoView.loadUri(capped.tabs.first().url)
+            pendingSessionRestore = capped
             awaitingFirstLoadCallback = true
         } else {
             when (val launch = deferredLaunch) {
@@ -370,7 +376,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
     }
 
     private fun onSettingsMenuItemClicked() {
-        startActivity(Intent(this, SettingsActivity::class.java))
+        startActivityForResult(Intent(this, SettingsActivity::class.java), SETTINGS_REQUEST_CODE)
     }
 
     private fun onHistoryMenuItemClicked() {
@@ -383,6 +389,9 @@ class MainActivity : ComponentActivity(), Servo.Client {
     }
 
     private fun onNewTabClicked() {
+        // KOTISATAMA-PATCH: max 5 välilehteä — Rust LRU sulkee vanhimman; näytä ilmoitus — 最多5个标签页，Rust LRU关闭最旧并提示。
+        // Perustelu: android/Testit/2026-08-06-tab-session-persistence.md (vaihe 3 discard ei buildissa).
+        maybeToastTabEviction()
         servoView.newWebView()
         servoView.postDelayed({
             refreshTabEntries()
@@ -460,6 +469,8 @@ class MainActivity : ComponentActivity(), Servo.Client {
     }
 
     override fun onImeShow() {
+        // KOTISATAMA-PATCH: sivun kenttä fokusissa → Enter ei jää omniboxiin — 页面输入框聚焦时Enter不要留在地址栏。
+        servoView.requestFocus()
         getSystemService<InputMethodManager>()?.showSoftInput(servoView, InputMethodManager.SHOW_IMPLICIT)
     }
 
@@ -598,6 +609,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
         when (val launch = deferredLaunch) {
             DeferredLaunch.None -> Unit
             is DeferredLaunch.ExternalUrl -> {
+                maybeToastTabEviction()
                 servoView.newWebView()
                 servoView.postDelayed({
                     loadUrl(launch.url)
@@ -607,6 +619,13 @@ class MainActivity : ComponentActivity(), Servo.Client {
             DeferredLaunch.Widget -> openNewTabFromWidget()
         }
         deferredLaunch = DeferredLaunch.None
+    }
+
+    /** Näytä LRU-ilmoitus jos ollaan jo live-katossa (ennen newWebView). */
+    private fun maybeToastTabEviction() {
+        if (tabCountState.value >= MAX_TABS) {
+            Toast.makeText(this, R.string.tabs_evicted, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun saveTabSession() {
@@ -632,6 +651,7 @@ class MainActivity : ComponentActivity(), Servo.Client {
     private fun openNewTabFromWidget() {
         urlTextFieldState.edit { replace(0, length, "") }
         focusSearchState.value = true
+        maybeToastTabEviction()
         servoView.newWebView()
         servoView.postDelayed({
             refreshTabEntries()
@@ -668,6 +688,12 @@ class MainActivity : ComponentActivity(), Servo.Client {
             if (!url.isNullOrEmpty()) {
                 urlTextFieldState.edit { replace(0, length, url) }
                 loadUrl(urlTextFieldState.text.toString())
+            }
+        }
+        if (requestCode == SETTINGS_REQUEST_CODE && resultCode == RESULT_OK && data != null) {
+            val url = data.getStringExtra(SettingsActivity.EXTRA_LOAD_URL)
+            if (!url.isNullOrEmpty()) {
+                servoView.loadUri(url)
             }
         }
     }
@@ -720,6 +746,10 @@ class MainActivity : ComponentActivity(), Servo.Client {
         // Identify which activity a result came from, if we ever have more
         // than one
         private const val HISTORY_REQUEST_CODE = 1
+        private const val SETTINGS_REQUEST_CODE = 2
+
+        // KOTISATAMA-PATCH: sama katto kuin Rust MAX_WEBVIEWS — 与Rust MAX_WEBVIEWS相同上限。
+        private const val MAX_TABS = 5
 
         /** Intent extra: focus the omnibox (used by SearchWidgetProvider). */
         const val EXTRA_FOCUS_SEARCH = "org.servo.servoshell.extra.FOCUS_SEARCH"

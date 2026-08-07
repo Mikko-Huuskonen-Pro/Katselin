@@ -20,6 +20,7 @@ SKIP_BOOTSTRAP=0
 SKIP_TESTS=0
 SKIP_MEILISEARCH=0
 SKIP_WHITELIST=0
+SKIP_WIKI_SYNC=0
 INSTALL_NDK=0
 DO_INSTALL=0
 
@@ -29,6 +30,7 @@ while [[ $# -gt 0 ]]; do
     --skip-tests) SKIP_TESTS=1 ;;
     --skip-meilisearch) SKIP_MEILISEARCH=1 ;;
     --skip-whitelist-sync) SKIP_WHITELIST=1 ;;
+    --skip-wiki-sync) SKIP_WIKI_SYNC=1 ;;
     --install-ndk) INSTALL_NDK=1 ;;
     --install) DO_INSTALL=1 ;;
     --usb|--emulator) ;; # dokumentaatioliput; adb hoitaa kohteen
@@ -38,7 +40,7 @@ while [[ $# -gt 0 ]]; do
       cat <<EOF
 Usage: $0 [options]
   --skip-bootstrap --skip-tests --skip-meilisearch --skip-whitelist-sync
-  --install-ndk --install --usb|--emulato
+  --skip-wiki-sync --install-ndk --install --usb|--emulato
   --target <triple> --profile <profile>
 EOF
       exit 0
@@ -316,14 +318,44 @@ if [[ -f "$ENGINE_ROOT/index-data/cache/whitelist.json" ]]; then
   export KOTISATAMA_WHITELIST_PATH="$ENGINE_ROOT/index-data/cache/whitelist.json"
 fi
 
+if [[ $SKIP_WIKI_SYNC -eq 0 ]]; then
+  SYNC="$KATSELIN_ROOT/scripts/sync-android-wiki-data.sh"
+  if [[ -f "$SYNC" ]]; then
+    step "Wiki test data check"
+    bash "$SYNC"
+  fi
+fi
+
+copy_meilisearch_to_engine_jni() {
+  local jni_abi
+  case "$TARGET" in
+    x86_64-*) jni_abi=x86_64 ;;
+    aarch64-*) jni_abi=arm64-v8a ;;
+    armv7-*) jni_abi=armeabi-v7a ;;
+    i686-*) jni_abi=x86 ;;
+    *) return 0 ;;
+  esac
+  local src="$KATSELIN_ROOT/android/apk/servoapp/src/main/jniLibs/$jni_abi/libmeilisearch.so"
+  local dest_dir="$ENGINE_ROOT/target/$TARGET/$PROFILE/jniLibs/$jni_abi"
+  if [[ -f "$src" ]]; then
+    mkdir -p "$dest_dir"
+    cp -f "$src" "$dest_dir/libmeilisearch.so"
+    echo "libmeilisearch.so -> $dest_dir/libmeilisearch.so"
+  fi
+}
+
 if [[ $SKIP_MEILISEARCH -eq 0 ]]; then
   case "$TARGET" in
     x86_64-*) JN_ABI=x86_64 ;;
     *) JN_ABI=arm64-v8a ;;
   esac
+  ENGINE_JN_SO="$ENGINE_ROOT/target/$TARGET/$PROFILE/jniLibs/$JN_ABI/libmeilisearch.so"
   JN_SO="$KATSELIN_ROOT/android/apk/servoapp/src/main/jniLibs/$JN_ABI/libmeilisearch.so"
-  if [[ -f "$JN_SO" ]]; then
-    step "Meilisearch NDK binary present ($JN_SO) — skip glibc asset fetch"
+  if [[ -f "$ENGINE_JN_SO" ]]; then
+    step "Meilisearch NDK binary present ($ENGINE_JN_SO)"
+  elif [[ -f "$JN_SO" ]]; then
+    step "Copy Meilisearch NDK binary into engine jniLibs"
+    copy_meilisearch_to_engine_jni
   else
     step "Meilisearch for Android assets (legacy glibc — prefer NDK libmeilisearch.so)"
     FETCH="$KATSELIN_ROOT/android/fetch-meilisearch.sh"

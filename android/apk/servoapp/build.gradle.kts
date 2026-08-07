@@ -165,11 +165,46 @@ tasks.register<Copy>("copyKotisatamaAssets") {
     from("$engineRoot/resources/resource_protocol") {
         into("kotisatama/resources/resource_protocol")
     }
+    // -PexcludeWikiAssets: no index.dump / snapshots (cold-start baseline APK).
+    // -PskipWikiIndexCheck: allow missing dump when wiki is optional.
+    val excludeWiki = project.hasProperty("excludeWikiAssets")
+    val skipWikiCheck = project.hasProperty("skipWikiIndexCheck") || excludeWiki
     val indexDump = File("$engineRoot/index-data/index.dump")
-    if (indexDump.exists()) {
+    if (excludeWiki) {
+        logger.lifecycle("excludeWikiAssets: skipping index.dump and wiki snapshots")
+    } else if (indexDump.isFile) {
         from(indexDump) {
             into("kotisatama")
             rename { "index.dump" }
+        }
+    } else if (!skipWikiCheck) {
+        throw GradleException(
+            """
+            index.dump missing at ${indexDump.absolutePath}.
+            Run wiki sync before building:
+              cd Kotisatama && .\scripts\sync-android-wiki-test-data.ps1
+            Or pass -PskipWikiIndexCheck / -PexcludeWikiAssets to skip (offline Wikipedia will not work).
+            """.trimIndent()
+        )
+    } else {
+        logger.warn("index.dump missing (-PskipWikiIndexCheck); offline Wikipedia search disabled")
+    }
+    // KOTISATAMA-PATCH: offline wiki snapshots + profile whitelists — 离线维基快照与按配置文件的白名单。
+    val cacheDir = File("$engineRoot/index-data/cache")
+    listOf("hopeakettu-whitelist.json", "lapsi-whitelist.json").forEach { name ->
+        val export = File(cacheDir, name)
+        if (export.isFile) {
+            from(export) { into("kotisatama") }
+        }
+    }
+    if (!excludeWiki) {
+        listOf("snapshots-full", "snapshots-lapsi").forEach { dirName ->
+            val snapRoot = File("$engineRoot/index-data/$dirName")
+            if (snapRoot.isDirectory) {
+                from(snapRoot) { into("kotisatama/$dirName") }
+            } else {
+                logger.warn("Wiki snapshots missing: ${snapRoot.absolutePath}")
+            }
         }
     }
     val meilisearchBin = File("src/main/assets/kotisatama/bin/meilisearch")

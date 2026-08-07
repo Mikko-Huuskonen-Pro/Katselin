@@ -1,0 +1,1856 @@
+{
+  "version": "2.2",
+  "updated": "2026-08-07",
+  "description": "Kotisatama — lapsi-profiilin whitelist",
+  "profile": "lapsi",
+  "categories": [
+    {
+      "id": "emergency",
+      "label": "Hätä ja turvallisuus",
+      "description": "Hätätilanteet, pelastus, poliisi ja arjen turvallisuus",
+      "icon": "emergency",
+      "priority": 100
+    },
+    {
+      "id": "government",
+      "label": "Viranomaiset",
+      "description": "Valtion viranomaiset ja julkiset asiointipalvelut",
+      "icon": "government",
+      "priority": 95
+    },
+    {
+      "id": "municipality",
+      "label": "Kunnat",
+      "description": "Kuntien ja kaupunkien verkkopalvelut",
+      "icon": "city",
+      "priority": 90
+    },
+    {
+      "id": "health",
+      "label": "Terveys",
+      "description": "Terveydenhuolto, hyvinvointialueet, apteekit ja hoivapalvelut",
+      "icon": "health",
+      "priority": 90
+    },
+    {
+      "id": "education",
+      "label": "Koulutus",
+      "description": "Koulut, oppilaitokset, korkeakoulut ja opiskelupalvelut",
+      "icon": "education",
+      "priority": 85
+    },
+    {
+      "id": "library",
+      "label": "Kirjastot",
+      "description": "Kirjastot, aineistohaku ja lukemisen palvelut",
+      "icon": "library",
+      "priority": 80
+    },
+    {
+      "id": "transport",
+      "label": "Liikenne",
+      "description": "Joukkoliikenne, matkustus, tiet ja liikkumisen palvelut",
+      "icon": "transport",
+      "priority": 80
+    },
+    {
+      "id": "banking",
+      "label": "Pankit ja vakuutus",
+      "description": "Pankit, vakuutusyhtiöt ja talouden peruspalvelut",
+      "icon": "bank",
+      "priority": 80
+    },
+    {
+      "id": "commerce",
+      "label": "Kauppa",
+      "description": "Päivittäistavarat, verkkokaupat ja kaupan alan palvelut",
+      "icon": "shop",
+      "priority": 70
+    },
+    {
+      "id": "services",
+      "label": "Palvelut",
+      "description": "Arjen palvelut kuten parturit, korjaamot, siivous ja muut paikalliset palvelut",
+      "icon": "services",
+      "priority": 65
+    },
+    {
+      "id": "culture",
+      "label": "Kulttuuri",
+      "description": "Museot, teatterit, tapahtumat, taide ja kulttuuripalvelut",
+      "icon": "culture",
+      "priority": 60
+    },
+    {
+      "id": "sports",
+      "label": "Liikunta ja harrastukset",
+      "description": "Urheilu, liikuntapaikat, seurat ja harrastuspalvelut",
+      "icon": "sports",
+      "priority": 60
+    },
+    {
+      "id": "nature",
+      "label": "Luonto",
+      "description": "Luontokohteet, retkeily, sää, vesistöt ja ympäristö",
+      "icon": "nature",
+      "priority": 60
+    },
+    {
+      "id": "work",
+      "label": "Työ ja yritykset",
+      "description": "Työnhaku, yrityspalvelut, yrittäjyys ja työelämä",
+      "icon": "work",
+      "priority": 60
+    },
+    {
+      "id": "media",
+      "label": "Media",
+      "description": "Uutiset, radio, televisio ja julkaisut",
+      "icon": "media",
+      "priority": 55
+    },
+    {
+      "id": "housing",
+      "label": "Asuminen",
+      "description": "Vuokra-asuminen, taloyhtiöt, energia, vesi ja jätehuolto",
+      "icon": "home",
+      "priority": 55
+    },
+    {
+      "id": "religion",
+      "label": "Uskonto ja seurakunnat",
+      "description": "Seurakunnat, uskonnolliset yhteisöt ja hengelliset palvelut",
+      "icon": "church",
+      "priority": 40
+    },
+    {
+      "id": "organization",
+      "label": "Järjestöt",
+      "description": "Kansalaisjärjestöt, yhdistykset ja yleishyödylliset toimijat",
+      "icon": "organization",
+      "priority": 50
+    },
+    {
+      "id": "other",
+      "label": "Muut",
+      "description": "Muut hyväksytyt verkkopalvelut",
+      "icon": "other",
+      "priority": 10
+    }
+  ],
+  "types": [
+    {
+      "id": "white",
+      "label": "Valkoinen",
+      "description": "Valtio, kunta, nonprofit tai järjestö",
+      "icon": "white",
+      "priority": 100
+    },
+    {
+      "id": "yellow",
+      "label": "Keltainen",
+      "description": "Kaupallinen toimija",
+      "icon": "yellow",
+      "priority": 90
+    }
+  ],
+  "domains": [
+    {
+      "domain": "4h.fi",
+      "label": "Suomen 4H-liitto",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "harrastukset",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "anders.fi",
+      "label": "Anders-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "apuu.fi",
+      "label": "Apuu-chat — keskusteluapua lapsille",
+      "category": "organization",
+      "tags": [
+        "kriisi",
+        "kriisichat",
+        "lapsi",
+        "neuvonta",
+        "järjestö"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "areena.yle.fi",
+      "label": "Yle Areena",
+      "category": "media",
+      "tags": [
+        "tv",
+        "videot",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "blanka.fi",
+      "label": "Blanka-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "brahe.fi",
+      "label": "Koulutuskuntayhtymä Brahe",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "careeria.fi",
+      "label": "Careeria",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "caribia.fi",
+      "label": "Holiday Club Caribia — Turku",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "coolmathgames.com",
+      "label": "Cool Math Games",
+      "category": "organization",
+      "tags": [
+        "pelit",
+        "matematiikka",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "discord.com",
+      "label": "Discord",
+      "category": "other",
+      "tags": [
+        "kansainvälinen",
+        "viestintä",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "kansainvalinen"
+    },
+    {
+      "domain": "duolingo.com",
+      "label": "Duolingo",
+      "category": "education",
+      "tags": [
+        "kansainvälinen",
+        "oppiminen",
+        "kieli",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "kansainvalinen"
+    },
+    {
+      "domain": "eduko.fi",
+      "label": "Eduko — Kouvolan ammattiopisto",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "kymenlaakso"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "edusampo.fi",
+      "label": "Saimaan ammattiopisto",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "etela-karjala"
+    },
+    {
+      "domain": "eepos.fi",
+      "label": "Eepos-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pirkanmaa"
+    },
+    {
+      "domain": "ekami.fi",
+      "label": "Kotkan-Haminan seudun koulutuskuntayhtymä Ekami",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "kymenlaakso"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "esedu.fi",
+      "label": "Etelä-Savon ammattiopisto Esedu",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "etela-savo"
+    },
+    {
+      "domain": "finna.fi",
+      "label": "Finna — kirjastot, museot ja arkistot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "oppiminen",
+        "historia",
+        "taide",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "flamingospa.fi",
+      "label": "Flamingo Spa & Vesipuisto",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "fredrika.finna.fi",
+      "label": "Fredrika-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "gradia.fi",
+      "label": "Jyväskylän koulutuskuntayhtymä Gradia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "lukio",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "keski-suomi"
+    },
+    {
+      "domain": "heili.fi",
+      "label": "Heili-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "etela-karjala"
+    },
+    {
+      "domain": "helle.fi",
+      "label": "Helle-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "helmet.fi",
+      "label": "HelMet — pääkaupunkiseudun kirjasto",
+      "category": "library",
+      "tags": [
+        "kirjat",
+        "kirjasto",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "helmet.finna.fi",
+      "label": "Helmet-verkkokirjasto",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "helsinginensikoti.fi",
+      "label": "Helsingin ensikoti",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "holidayclubsaimaa.fi",
+      "label": "Holiday Club Saimaa — Lappeenranta",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "etela-karjala"
+    },
+    {
+      "domain": "hyria.fi",
+      "label": "Hyria koulutus",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "kymenlaakso"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "ikaalinenspa.fi",
+      "label": "Ikaalinen Spa & Resort",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "pirkanmaa"
+    },
+    {
+      "domain": "jedu.fi",
+      "label": "Järviseudun koulutuskuntayhtymä",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "joki.fi",
+      "label": "Joki-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "jääkiekkoliitto.fi",
+      "label": "Jääkiekkoliitto",
+      "category": "sports",
+      "tags": [
+        "urheilu",
+        "jääkiekko",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "kainet.finna.fi",
+      "label": "Kainet-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "kainuu"
+    },
+    {
+      "domain": "kansallisgalleria.fi",
+      "label": "Kansallisgalleria",
+      "category": "culture",
+      "tags": [
+        "museo",
+        "kulttuuri",
+        "taide",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "kansalliskirjasto.fi",
+      "label": "Kansalliskirjasto",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "kulttuuri",
+        "oppiminen",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "kansallismuseo.fi",
+      "label": "Kansallismuseo",
+      "category": "education",
+      "tags": [
+        "museo",
+        "kulttuuri",
+        "oppiminen",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "katinkulta.fi",
+      "label": "Holiday Club Katinkulta — Vuokatti",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "katsomo.fi",
+      "label": "Katsomo",
+      "category": "media",
+      "tags": [
+        "tv",
+        "videot",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "keski.fi",
+      "label": "Keski-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "keski-suomi"
+    },
+    {
+      "domain": "keuda.fi",
+      "label": "Keski-Uudenmaan koulutuskuntayhtymä Keuda",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "khanacademy.org",
+      "label": "Khan Academy",
+      "category": "education",
+      "tags": [
+        "kansainvälinen",
+        "oppiminen",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "kansainvalinen"
+    },
+    {
+      "domain": "kiipula.fi",
+      "label": "Kiipulan ammattiopisto",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "kirjastot.fi",
+      "label": "Kirjastot.fi",
+      "category": "library",
+      "tags": [
+        "kirjat",
+        "kirjasto",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "kirkes.finna.fi",
+      "label": "Kirkes-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-karjala"
+    },
+    {
+      "domain": "kktavastia.fi",
+      "label": "Koulutuskuntayhtymä Tavastia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "kanta-hame"
+    },
+    {
+      "domain": "kotikokki.net",
+      "label": "Kotikokki",
+      "category": "commerce",
+      "tags": [
+        "reseptit",
+        "ruoka",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "kpedu.fi",
+      "label": "Keski-Pohjanmaan koulutuskuntayhtymä",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "pohjanmaa"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "kummit.fi",
+      "label": "Lastenklinikoiden Kummit ry",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "kunnonpaikka.fi",
+      "label": "Kylpylähotelli Kunnonpaikka — Siilinjärvi",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "pohjois-savo"
+    },
+    {
+      "domain": "kyyti.fi",
+      "label": "Kyyti-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi",
+        "kymenlaakso"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "lapin.finna.fi",
+      "label": "Lapin kirjasto",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "lappi"
+    },
+    {
+      "domain": "lappia.fi",
+      "label": "Kemi-Tornionlaakson koulutuskuntayhtymä Lappia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "lappi"
+    },
+    {
+      "domain": "lasten-kirja.fi",
+      "label": "Lasten Kirja",
+      "category": "organization",
+      "tags": [
+        "kirjat",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "lastu.fi",
+      "label": "Lastu-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "etela-karjala"
+    },
+    {
+      "domain": "lego.com/fi-fi",
+      "label": "LEGO",
+      "category": "organization",
+      "tags": [
+        "pelit",
+        "rakentelu",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "livesaatio.fi",
+      "label": "Live-säätiö — ammatillinen koulutus",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "louna.fi",
+      "label": "Louna-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "lukioon.fi",
+      "label": "Lukioon.fi — lukio-opinnot",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "lukio",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "lukki.finna.fi",
+      "label": "Lukki-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "luksia.fi",
+      "label": "Länsi-Uudenmaan koulutuskuntayhtymä Luksia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "lumme.fi",
+      "label": "Lumme-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "etela-savo"
+    },
+    {
+      "domain": "luontoon.fi",
+      "label": "Luontoon.fi — kansallispuistot",
+      "category": "nature",
+      "tags": [
+        "hopeakettu",
+        "kansallispuisto",
+        "lapsi",
+        "luonto",
+        "matkailu",
+        "ulkoilu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "luontoportti.com",
+      "label": "Luontoportti",
+      "category": "nature",
+      "tags": [
+        "luonto",
+        "eläimet",
+        "kasvit",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "luovi.fi",
+      "label": "Ammattiopisto Luovi",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "matikka.fi",
+      "label": "Matikka.fi",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "matematiikka",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "mercuria.fi",
+      "label": "Mercuria kauppaoppilaitos",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "minecraft.net",
+      "label": "Minecraft",
+      "category": "organization",
+      "tags": [
+        "pelit",
+        "ikä:7+",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "minigolf.fi",
+      "label": "Minigolf.fi — radat Suomessa",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "minigolfespoo.fi",
+      "label": "Minigolf Espoo",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "minigolfhelsinki.fi",
+      "label": "Minigolf Helsinki",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "minigolflahti.fi",
+      "label": "Minigolf Lahti",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow",
+      "region": "paijat-hame"
+    },
+    {
+      "domain": "minigolflevi.fi",
+      "label": "Minigolf Levi",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow",
+      "region": "lappi"
+    },
+    {
+      "domain": "minigolfturku.fi",
+      "label": "Minigolf Turku",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "minigolfvantaa.fi",
+      "label": "Minigolf Vantaa",
+      "category": "sports",
+      "tags": [
+        "minigolf",
+        "liikunta",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "mll.fi",
+      "label": "Mannerheimin Lastensuojeluliitto",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "hopeakettu",
+        "turvallisuus",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "moominworld.fi",
+      "label": "Muumimaailma Naantali",
+      "category": "culture",
+      "tags": [
+        "matkailu",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "yellow",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "museokortti.fi",
+      "label": "Museokortti",
+      "category": "culture",
+      "tags": [
+        "museo",
+        "kulttuuri",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "novida.fi",
+      "label": "Lounais-Suomen koulutuskuntayhtymä Novida",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "nuorisoseurat.fi",
+      "label": "Nuorisoseurat",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "harrastukset",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white",
+      "region": "satakunta"
+    },
+    {
+      "domain": "omnia.fi",
+      "label": "Espoon seudun koulutuskuntayhtymä Omnia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "oph.fi",
+      "label": "Opetushallitus",
+      "category": "education",
+      "tags": [
+        "virastot",
+        "oppiminen",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "opintopolku.fi",
+      "label": "Opintopolku — toisen asteen haku",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "lukio",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "oppi.fi",
+      "label": "Oppi.fi",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "koulu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "oppiminen.fi",
+      "label": "Oppiminen.fi",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "optima.fi",
+      "label": "Yrkesskolan Optima",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "pohjanmaa"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "osao.fi",
+      "label": "Koulutuskuntayhtymä OSAO",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "outi.finna.fi",
+      "label": "OUTI-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "palloliiitto.fi",
+      "label": "Palloliitto",
+      "category": "sports",
+      "tags": [
+        "urheilu",
+        "jalkapallo",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "partio.fi",
+      "label": "Suomen Partiolaiset",
+      "category": "nature",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "harrastukset",
+        "ulkoilu",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "partiosaatio.fi",
+      "label": "Partiosäätiö",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "pelastakaalapset.fi",
+      "label": "Pelastakaa Lapset",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white",
+      "region": "pirkanmaa"
+    },
+    {
+      "domain": "perho.fi",
+      "label": "Perho liiketalousopisto",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "kunta"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "peurunka.fi",
+      "label": "Peurunka Spa & Resort",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "piki.finna.fi",
+      "label": "PIKI-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "keski-suomi"
+    },
+    {
+      "domain": "pikkukoulu.fi",
+      "label": "Pikkukoulu",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "esikoulu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "plan.fi",
+      "label": "Plan International Suomi",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "pokemon.com/fi",
+      "label": "Pokémon",
+      "category": "organization",
+      "tags": [
+        "pelit",
+        "kortit",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "porstua.fi",
+      "label": "Porstua-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-karjala"
+    },
+    {
+      "domain": "raseko.fi",
+      "label": "Raision seudun koulutuskuntayhtymä Raseko",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "ratamo.fi",
+      "label": "Ratamo-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "kanta-hame"
+    },
+    {
+      "domain": "redu.fi",
+      "label": "Rovaniemen koulutuskuntayhtymä RED",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "lappi"
+    },
+    {
+      "domain": "riveria.fi",
+      "label": "Pohjois-Karjalan koulutuskuntayhtymä Riveria",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-karjala"
+    },
+    {
+      "domain": "roblox.com",
+      "label": "Roblox",
+      "category": "organization",
+      "tags": [
+        "pelit",
+        "ikä:7+",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "ruokala.net",
+      "label": "Ruokala",
+      "category": "commerce",
+      "tags": [
+        "reseptit",
+        "ruoka",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "ruokala.net",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "domain": "rutakko.finna.fi",
+      "label": "Rutakko-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-savo"
+    },
+    {
+      "domain": "ruutu.fi",
+      "label": "Ruutu — Nelonen Media",
+      "category": "media",
+      "tags": [
+        "tv",
+        "videot",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "cookieAutomation": {
+        "engine": "consent-o-matic",
+        "ruleId": "ruutu.fi",
+        "rule": {
+          "directConsent": "sourcepoint",
+          "detectors": [
+            {
+              "presentMatcher": [
+                {
+                  "type": "css",
+                  "target": {
+                    "selector": "[id^='sp_message_container']"
+                  }
+                }
+              ],
+              "showingMatcher": []
+            }
+          ],
+          "methods": [
+            {
+              "name": "UTILITY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "domain": "sakky.fi",
+      "label": "Savon koulutuskuntayhtymä Sakky",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-savo"
+    },
+    {
+      "domain": "salpaus.fi",
+      "label": "Koulutuskeskus Salpaus",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "paijat-hame"
+    },
+    {
+      "domain": "sani.fi",
+      "label": "Santa's Resort & Spa Hotel Sani — Kalajoki",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "pohjois-pohjanmaa"
+    },
+    {
+      "domain": "sasky.fi",
+      "label": "SASKY koulutuskuntayhtymä",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pirkanmaa"
+    },
+    {
+      "domain": "sataedu.fi",
+      "label": "Satakunnan koulutuskuntayhtymä",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "satakunta"
+    },
+    {
+      "domain": "satakirjastot.fi",
+      "label": "Satakirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "satakunta"
+    },
+    {
+      "domain": "sedu.fi",
+      "label": "Seinäjoen koulutuskuntayhtymä Sedu",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "etela-pohjanmaa"
+    },
+    {
+      "domain": "serena.fi",
+      "label": "Serena Vesipuisto — Espoo",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "sos-lapsikyla.fi",
+      "label": "SOS-lapsikylät",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu",
+        "kriisi",
+        "kriisichat"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "spesia.fi",
+      "label": "Ammattiopisto Spesia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "suomenlatu.fi",
+      "label": "Suomen Latu",
+      "category": "nature",
+      "tags": [
+        "järjestö",
+        "ulkoilu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "suomenlinna.fi",
+      "label": "Suomenlinna",
+      "category": "culture",
+      "tags": [
+        "kulttuuri",
+        "historia",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "tiedelehti.fi",
+      "label": "Tiedelehti",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "tiede",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "tieteen-kuvalehti.fi",
+      "label": "Tieteen Kuvalehti",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "tiede",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "tredu.fi",
+      "label": "Tampereen seudun ammattiopisto Tredu",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pirkanmaa"
+    },
+    {
+      "domain": "tropiclandia.fi",
+      "label": "Tropiclandia — Vaasa",
+      "category": "culture",
+      "tags": [
+        "kylpylä",
+        "matkailu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "yellow"
+    },
+    {
+      "domain": "twitch.tv",
+      "label": "Twitch",
+      "category": "media",
+      "tags": [
+        "kansainvälinen",
+        "viihde",
+        "lapsi"
+      ],
+      "type": "yellow",
+      "region": "kansainvalinen"
+    },
+    {
+      "domain": "unicef.fi",
+      "label": "UNICEF Suomi",
+      "category": "organization",
+      "tags": [
+        "järjestö",
+        "yleishyödyllinen",
+        "lapsi",
+        "hopeakettu"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "urheiluseurat.fi",
+      "label": "Urheiluseurat.fi",
+      "category": "sports",
+      "tags": [
+        "urheilu",
+        "harrastukset",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "satakunta"
+    },
+    {
+      "domain": "vaara.fi",
+      "label": "Vaara-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-karjala"
+    },
+    {
+      "domain": "vanamo.fi",
+      "label": "Vanamo-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "varia.fi",
+      "label": "Vantaan ammattiopisto Varia",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "uusimaa"
+    },
+    {
+      "domain": "vaski.fi",
+      "label": "Vaski-kirjastot",
+      "category": "library",
+      "tags": [
+        "kirjasto",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "varsinais-suomi"
+    },
+    {
+      "domain": "winnova.fi",
+      "label": "Länsirannikon koulutus Winnova",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "satakunta"
+    },
+    {
+      "domain": "yle.fi/lapset",
+      "label": "Yle Areena Lapset",
+      "category": "media",
+      "tags": [
+        "tv",
+        "videot",
+        "lapset",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "yleoppiminen.fi",
+      "label": "Yle Oppiminen",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "koulu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "ylioppilastutkinto.fi",
+      "label": "Ylioppilastutkintolautakunta",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "lukio",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "yrkesakademin.fi",
+      "label": "Yrkesakademin i Österbotten",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi",
+        "pohjanmaa"
+      ],
+      "type": "white"
+    },
+    {
+      "domain": "ysao.fi",
+      "label": "Ylä-Savon koulutuskuntayhtymä",
+      "category": "education",
+      "tags": [
+        "oppiminen",
+        "ammattikoulu",
+        "hopeakettu",
+        "lapsi"
+      ],
+      "type": "white",
+      "region": "pohjois-savo"
+    }
+  ]
+}
