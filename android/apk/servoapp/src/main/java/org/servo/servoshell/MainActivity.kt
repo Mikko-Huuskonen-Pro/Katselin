@@ -478,6 +478,10 @@ class MainActivity : ComponentActivity(), Servo.Client {
         getSystemService<InputMethodManager>()?.hideSoftInputFromWindow(servoView.windowToken, InputMethodManager.SHOW_IMPLICIT)
     }
 
+    override fun onShowSelectElement(json: String) {
+        PlatformDialogs.showSelectElement(this, servoView, json)
+    }
+
     override fun onAlert(message: String) {
         AlertDialog.Builder(this)
             .setMessage(message)

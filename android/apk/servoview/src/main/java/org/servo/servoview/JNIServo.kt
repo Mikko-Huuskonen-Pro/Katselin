@@ -103,6 +103,11 @@ internal class JNIServo {
 
     external fun kotisatamaBlockedStats(): String
 
+    // KOTISATAMA-PATCH: Android <select> — PLAT-1
+    external fun submitSelectElement(selectedIds: IntArray)
+
+    external fun dismissSelectElement()
+
     interface Callbacks {
         fun wakeup()
 
@@ -124,6 +129,9 @@ internal class JNIServo {
         fun onImeShow()
 
         fun onImeHide()
+
+        // KOTISATAMA-PATCH: Android <select> — PLAT-1
+        fun onShowSelectElement(json: String)
 
         fun onMediaSessionMetadata(title: String, artist: String, album: String)
 

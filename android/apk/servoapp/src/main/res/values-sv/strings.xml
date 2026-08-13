@@ -20,6 +20,8 @@
   <string name="download_failed">Det gick inte att starta nedladdningen.</string>
   <string name="refresh">Uppdatera</string>
   <string name="cancel">Avbryt</string>
+  <string name="select_title">Välj</string>
+  <string name="ok">OK</string>
 
   <!-- Inställningar -->
   <string name="settings_title">Inställningar</string>

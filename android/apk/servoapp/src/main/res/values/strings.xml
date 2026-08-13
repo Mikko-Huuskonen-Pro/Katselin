@@ -21,6 +21,8 @@
   <string name="download_failed">Latauksen käynnistys epäonnistui.</string>
   <string name="refresh">Päivitä</string>
   <string name="cancel">Peruuta</string>
+  <string name="select_title">Valitse</string>
+  <string name="ok">OK</string>
 
   <!-- Asetukset -->
   <string name="settings_title">Asetukset</string>
@@ -32,7 +34,7 @@
   <string name="settings_consent_summary">Hyväksyy evästebannerit automaattisesti. Muutos vaatii sovelluksen uudelleenkäynnistyksen.</string>
   <string name="settings_consent_required">Hyväksy vain pakolliset</string>
   <string name="settings_consent_all">Hyväksy kaikki</string>
-  <string name="settings_consent_off">Pois käytöstä</string>
+  <string name="settings_consent_off">Ei käytetä</string>
   <string name="settings_consent_categories_title">Tarkenna valintoja</string>
   <string name="settings_consent_cat_preferences">Mieltymykset</string>
   <string name="settings_consent_cat_performance">Suorituskyky</string>

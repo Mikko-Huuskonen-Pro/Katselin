@@ -162,14 +162,26 @@ query stack during panic:
 
 ### Katselin
 
-- `TabSessionManager.kt`
-- `MainActivity.kt` (session restore / save / DeferredLaunch)
-- `strings.xml` (`tabs_discarded` jäänyt UI-stringiksi; ei käytössä ilman vaihetta 3)
+- `TabSessionManager.kt` (+ `TabSession.cappedTo(MAX_TABS)` — vanha >5 istunto trimataan)
+- `MainActivity.kt` (session restore / save / DeferredLaunch; `MAX_TABS = 5`)
+- `strings.xml` (`tabs_discarded` UI-string; `tabs_evicted` LRU-ilmoitus)
 
 ### Kotisatama
 
-- `running_app_state.rs` — vain throttling-patch `activate_webview`:ssä
+- `running_app_state.rs` — throttling `activate_webview`:ssä + `MAX_WEBVIEWS = 5` + LRU-eviktio
+- `window.rs` — `ids_to_evict` + eviktioilmoitus-flag
+
+### Live-raja (väliaikainen, kunnes vaihe 3)
+
+| Kerros | Raja | Käyttäytyminen |
+|---|---|---|
+| Rust `MAX_WEBVIEWS` | **5** | 6. webview → sulje LRU |
+| Kotlin `MAX_TABS` | **5** | Toast + istunnon restore capped |
+| Vaihe 3 discard | ei buildissa | rustc ICE; ks. yllä |
+
+Perustelu: vaihe 2 throttling auttaa, mutta jokainen live-webview on yhä täysi Servo-pipeline. Ilman discardia hard-raja 5 on turvallinen muistiraja.
 
 ---
 
-*Päivitetty: 6.8.2026 — emulaattoritesti PASS vaiheille 1–2.*
+*Päivitetty: 6.8.2026 — emulaattoritesti PASS vaiheille 1–2.*  
+*Päivitetty: 7.8.2026 — MAX_LIVE=5 + session `cappedTo` (Wikipedia/profiilit-tehtävä A2).*

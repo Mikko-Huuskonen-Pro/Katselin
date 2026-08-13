@@ -189,6 +189,15 @@ class ServoView : SurfaceView, Servo.RunCallback, Choreographer.FrameCallback {
             ?: "{\"page\":0,\"total\":0,\"active\":false}"
     }
 
+    // KOTISATAMA-PATCH: Android <select> — PLAT-1
+    fun submitSelectElement(selectedIds: IntArray) {
+        servo?.submitSelectElement(selectedIds)
+    }
+
+    fun dismissSelectElement() {
+        servo?.dismissSelectElement()
+    }
+
     private class GLThread : Thread() {
         var glLooperHandler: Handler? = null
 

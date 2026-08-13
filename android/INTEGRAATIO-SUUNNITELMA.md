@@ -1,10 +1,12 @@
 # Katselin Android – Integraatiosuunnitelma
 
 **Päivämäärä:** 1.8.2026  
-**Päivitetty:** 6.8.2026 — Välilehtien istunto (vaihe 1–2 OK emulaattorilla); vaihe 3 deferred (rustc ICE)  
-**Versio:** 2.13  
+**Päivitetty:** 12.8.2026 — PLAT-1 `<select>` portattu Avomerista (hame.menoinfo.fi OK laitteella)  
+**Versio:** 2.14  
 **Haara:** Kotisatama `android-integraatio` (Rust) + Katselin-päärepo (APK/UI) + `Katselin-Consent-O-Matic` `katselin-bundle` + `Katselin.fi`  
 **Perustuu:** [Testit/Android 0.1 testit.md](Testit/Android%200.1%20testit.md), [Testit/Android 0.1 testit osa 2.md](Testit/Android%200.1%20testit%20osa%202.md), Kotisatama `AGENT.md`, `../docs/REPO-JAKO-SUUNNITELMA.md`
+
+> **v2.14 (12.8.2026):** **PLAT-1** — `<select>` / alasvetovalikot. Portattu Avomerista (testattu OK: hame.menoinfo.fi, arm64 laite). Shell: `PlatformDialogs.kt`, `JNIServo`/`Servo`/`ServoView` (`submitSelectElement`, `dismissSelectElement`, `onShowSelectElement`), `MainActivity.onShowSelectElement`. Moottori: Kotisatama `embedder_prompts.rs` + JNI (sama fork-kommitti kuin Avomeri-build).
 
 > **v2.13 (6.8.2026):** Välilehtien pysyvyys + throttling. Haara `tab-session-persistence`. Emulaattori-smoke PASS (2+ välilehteä säilyy force-stopin jälkeen). Discarded-välilehdet (vaihe 3) deferred — Android-käännös ICE `check_mod_deathness` / `running_app_state`. Dokumentti: [Testit/2026-08-06-tab-session-persistence.md](Testit/2026-08-06-tab-session-persistence.md). APK: `Testit/releases/Katselin-tab-session-x64-20260806.apk`.
 

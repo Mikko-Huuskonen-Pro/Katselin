@@ -105,7 +105,29 @@ class TabSessionManager(context: Context) {
     data class TabSession(
         val tabs: List<SavedTab>,
         val activeIndex: Int,
-    )
+    ) {
+        /**
+         * KOTISATAMA-PATCH: rajaa istunto live-webview-kattoon (vaihe 3 discard ei ole buildissa) —
+         * 将会话裁到live webview上限（阶段3 discard未进构建）。
+         *
+         * Säilyttää aktiivisen välilehden ikkunassa. Vanhemmat tabs.json-istunnot (>5)
+         * eivät enää yritä materialisoida kaikkia webviewejä kerralla.
+         */
+        fun cappedTo(maxLiveWebviews: Int): TabSession {
+            if (maxLiveWebviews < 1 || tabs.size <= maxLiveWebviews) {
+                return this
+            }
+            val active = activeIndex.coerceIn(0, tabs.lastIndex)
+            val start = (active - (maxLiveWebviews - 1))
+                .coerceAtLeast(0)
+                .coerceAtMost(tabs.size - maxLiveWebviews)
+            val sliced = tabs.subList(start, start + maxLiveWebviews)
+            return TabSession(
+                tabs = sliced.toList(),
+                activeIndex = (active - start).coerceIn(0, sliced.lastIndex),
+            )
+        }
+    }
 
     companion object {
         private const val TAG = "TabSessionManager"

@@ -200,6 +200,15 @@ class Servo(
         return jni.kotisatamaBlockedStats()
     }
 
+    // KOTISATAMA-PATCH: Android <select> — PLAT-1
+    fun submitSelectElement(selectedIds: IntArray) {
+        runCallback.inGLThread { jni.submitSelectElement(selectedIds) }
+    }
+
+    fun dismissSelectElement() {
+        runCallback.inGLThread { jni.dismissSelectElement() }
+    }
+
     interface Client {
         fun onAlert(message: String)
 
@@ -221,6 +230,9 @@ class Servo(
         fun onImeShow()
 
         fun onImeHide()
+
+        // KOTISATAMA-PATCH: Android <select> — PLAT-1
+        fun onShowSelectElement(json: String)
 
         fun onMediaSessionMetadata(title: String, artist: String, album: String)
 
@@ -258,6 +270,10 @@ class Servo(
 
         override fun onImeHide() {
             runCallback.inUIThread { client.onImeHide() }
+        }
+
+        override fun onShowSelectElement(json: String) {
+            runCallback.inUIThread { client.onShowSelectElement(json) }
         }
 
         override fun onLoadStarted() {
