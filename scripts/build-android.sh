@@ -387,8 +387,8 @@ elif [[ -L "$ENGINE_ROOT/support/android/apk" ]] || [[ -d "$ENGINE_ROOT/support/
   echo "Engine apk path OK: $ENGINE_ROOT/support/android/apk"
 fi
 
-step "mach build --target $TARGET --profile $PROFILE"
-./mach build --target "$TARGET" --profile "$PROFILE"
+step "mach build --target $TARGET --profile $PROFILE --media-stack=gstreamer"
+./mach build --target "$TARGET" --profile "$PROFILE" --media-stack=gstreamer
 
 if [[ "$TARGET" == aarch64-* ]]; then
   GRADLE_APK="$APK_DIR/servoapp/build/outputs/apk/arm64Release/servoapp-arm64Release.apk"
