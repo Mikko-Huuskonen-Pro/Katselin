@@ -140,8 +140,14 @@ class MediaSession(private val view: ServoView, private val context: Context) {
     fun hideMediaSessionControls() {
         Log.d("MediaSession", "hideMediaSessionControls")
         context.getSystemService<NotificationManager>()?.cancel(notificationID.get())
-        context.unregisterReceiver(mediaSessionActionReceiver)
+        // KOTISATAMA-PATCH: älä unregisteröi null/jo poistettua receiveriä (Yle → NONE) — 勿对 null/已注销的 receiver 调用 unregister
+        val receiver = mediaSessionActionReceiver ?: return
         mediaSessionActionReceiver = null
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (e: IllegalArgumentException) {
+            Log.w("MediaSession", "Receiver already unregistered", e)
+        }
     }
 
     fun setPlaybackState(state: Int) {
